@@ -42,6 +42,7 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
 
+      // O plano guarda apenas ids de turmas do próprio aluno. As regras não percorrem os itens da então a existência da turma e "uma turma por disciplina" são validadas pelo app e pela API.
       match /plans/{planId} {
         allow get, list: if isOwner(userId);
         allow create, update: if isOwner(userId)
@@ -49,9 +50,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['offeringIds', 'updatedAt'])
           && request.resource.data.offeringIds is list
           && request.resource.data.offeringIds.size() <= 24
-          && request.resource.data.offeringIds.toSet().hasOnly(['BCC202-A', 'BCC202-B'])
           && request.resource.data.offeringIds.toSet().size() == request.resource.data.offeringIds.size()
-          && !(request.resource.data.offeringIds.hasAll(['BCC202-A', 'BCC202-B']))
           && request.resource.data.updatedAt == request.time;
         allow delete: if isOwner(userId);
       }
