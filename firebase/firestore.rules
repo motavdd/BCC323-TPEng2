@@ -41,19 +41,18 @@ service cloud.firestore {
 
       match /completedCourses/{courseId} {
         allow get, list: if verifiedOwner(userId);
-        allow create, update: if verifiedOwner(userId)
+        allow update: if verifiedOwner(userId)
+          && !('subjectName' in resource.data)
           && request.resource.data.keys().hasOnly(['completedAt'])
           && request.resource.data.completedAt is timestamp;
-        allow delete: if verifiedOwner(userId);
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId)
+        allow create: if verifiedOwner(userId)
           && request.resource.data.keys().hasOnly(['completedAt', 'subjectName'])
           && request.resource.data.completedAt is timestamp
           && (!('subjectName' in request.resource.data)
               || (request.resource.data.subjectName is string
                   && request.resource.data.subjectName.size() > 0
                   && request.resource.data.subjectName.size() <= 100));
-        allow delete: if isOwner(userId);
+        allow delete: if verifiedOwner(userId);
       }
 
       match /plans/{planId} {

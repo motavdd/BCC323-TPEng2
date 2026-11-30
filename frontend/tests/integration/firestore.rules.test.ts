@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 const rulesPath = process.env.FIRESTORE_RULES_PATH ?? resolve(process.cwd(), '../firebase/firestore.rules');
@@ -51,17 +51,18 @@ describe('Regras Firestore', () => {
       await setDoc(doc(context.firestore(), path, 'coordinators/coordenador-1'), { active: true });
       await setDoc(doc(context.firestore(), path, 'schedules/catalog'), { changes: [] });
     });
-    const student = env.authenticatedContext('aluno-1').firestore();
-    const coordinator = env.authenticatedContext('coordenador-1').firestore();
+    const student = env.authenticatedContext('aluno-1', institutional).firestore();
+    const coordinator = env.authenticatedContext('coordenador-1', { ...institutional, email: 'coord@ufop.edu.br' }).firestore();
     await assertFails(setDoc(doc(student, path, 'coordinators/aluno-1'), { active: true }));
     await assertFails(getDoc(doc(student, path, 'schedules/catalog')));
     await assertFails(setDoc(doc(coordinator, path, 'schedules/catalog'), { changes: [] }));
   });
   it('preserva o nome da disciplina registrado no histórico', async () => {
-    const db = env.authenticatedContext('aluno-1').firestore();
+    const db = env.authenticatedContext('aluno-1', institutional).firestore();
     const ref = doc(db, 'users/aluno-1/completedCourses/BCC201');
     await assertSucceeds(setDoc(ref, { subjectName: 'Nome original', completedAt: serverTimestamp() }));
     await assertFails(setDoc(ref, { subjectName: 'Nome novo', completedAt: serverTimestamp() }));
+    await assertFails(setDoc(ref, { completedAt: serverTimestamp() }));
   });
   it('salva e recupera o plano apenas para o dono', async () => {
     const db = env.authenticatedContext('aluno-1', institutional).firestore();
@@ -101,8 +102,14 @@ describe('Regras Firestore', () => {
     await assertFails(setDoc(doc(outside, 'users/outside'), profile));
     await assertFails(getDoc(doc(outside, 'courses/course-a')));
     const pending = env.authenticatedContext('pending', { ...institutional, email_verified: false }).firestore();
+    const savedCompletion = 'users/pending/completedCourses/BCC202';
+    await env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), savedCompletion), { completedAt: serverTimestamp() });
+    });
     await assertSucceeds(setDoc(doc(pending, 'users/pending'), profile));
     await assertFails(setDoc(doc(pending, 'users/pending/completedCourses/BCC201'), { completedAt: serverTimestamp() }));
+    await assertFails(getDoc(doc(pending, savedCompletion)));
+    await assertFails(deleteDoc(doc(pending, savedCompletion)));
     await assertFails(getDoc(doc(pending, 'coordinators/pending')));
   });
 });
