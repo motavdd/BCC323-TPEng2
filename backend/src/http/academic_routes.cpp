@@ -17,13 +17,13 @@ namespace {
         crow::response response(status, body); response.set_header("Cache-Control", "no-store"); return response;
     }
 
-    template<class Action> crow::response handle(const crow::request& request, Action action, bool allowUnverified = false) {
+    template<class Action> crow::response handle(const crow::request& request, Action action, bool allowUnverified = false, std::size_t maxBody = 16384) {
         try {
             const auto context = bcc323::authenticate(request);
             if (!allowUnverified && !context.emailVerified) {
                 return error(403, "unverified_email", "Confirme seu e-mail institucional para continuar.");
             }
-            if (request.body.size() > 16384){
+            if (request.body.size() > maxBody){
                 return error(413, "payload_too_large", "Dados demais.");
             } 
             bcc323::FirestoreRepository repository;
@@ -149,10 +149,13 @@ namespace bcc323 {
             });
         });
 
-        CROW_ROUTE(app, "/api/coordinator/curriculum")([](const crow::request& request) {
-            return handle(request, [](const RequestContext& context, AcademicService& service) {
-                return coordinatorJson(service.coordinatorCatalog(context));
-            });
+        CROW_ROUTE(app, "/api/coordinator/curriculum").methods(crow::HTTPMethod::GET, crow::HTTPMethod::PUT)
+        ([](const crow::request& request) {
+            return handle(request, [&](const RequestContext& context, AcademicService& service) {
+                if (request.method == crow::HTTPMethod::GET) return coordinatorJson(service.coordinatorCatalog(context));
+                const auto subjects = curriculumFromJson(crow::json::load(request.body));
+                return coordinatorJson(service.publishCurriculum(context, request.get_header_value("If-Match"), subjects));
+            }, false, 256 * 1024);
         });
 
         CROW_ROUTE(app, "/api/coordinator/subjects/<string>").methods(crow::HTTPMethod::PUT, crow::HTTPMethod::DELETE)

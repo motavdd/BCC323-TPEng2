@@ -10,6 +10,8 @@ export type RegistrationData = {
   passwordConfirmation: string;
   course: string;
   period: number;
+  enrollmentNumber?: string;
+  entryTerm?: string;
 };
 
 /** Nome de cada campo do formulário. */

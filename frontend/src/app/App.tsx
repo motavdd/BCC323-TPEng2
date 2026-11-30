@@ -57,6 +57,7 @@ export default function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [screen, setScreen] = useState<PublicScreen>("login");
   const [, refreshVerification] = useState(0);
+  const [registrationIssue, setRegistrationIssue] = useState("");
   // Durante o autocadastro, só mostra o Planner depois de salvar o perfil.
   const registering = useRef(false);
 
@@ -72,6 +73,9 @@ export default function App() {
     registering.current = true;
     try {
       await registerStudent(data);
+    } catch (cause) {
+      if (!auth.currentUser) throw cause;
+      setRegistrationIssue(message(cause));
     } finally {
       registering.current = false;
       setUser(auth.currentUser);
@@ -88,10 +92,11 @@ export default function App() {
   if (user) {
     const logout = () => {
       setScreen("login");
+      setRegistrationIssue("");
       return signOut(auth);
     };
     if (!user.emailVerified || !isInstitutionalEmail(user.email ?? "")) {
-      return <VerifyEmail key={user.uid} user={user} onSignOut={logout}
+      return <VerifyEmail key={user.uid} user={user} onSignOut={logout} registrationIssue={registrationIssue}
         onVerified={() => refreshVerification((version) => version + 1)} />;
     }
     return <AcademicWorkspace key={user.uid} user={user} onSignOut={logout} />;

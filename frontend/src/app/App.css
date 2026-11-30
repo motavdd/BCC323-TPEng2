@@ -1,7 +1,11 @@
 .loading {
-  padding: 64px;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 24px;
+  color: var(--muted);
 }
-.verification {
-  max-width: 720px;
-  margin-inline: auto;
+
+.verification .actions {
+  margin-bottom: 16px;
 }

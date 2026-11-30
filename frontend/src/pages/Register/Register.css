@@ -1,33 +1,100 @@
-/* Complementa Access.css (classes .access e .register) no autocadastro. */
-.register-form fieldset {
-  border: 0;
-  margin: 0 0 12px;
+.register-form.panel {
+  margin: 0;
   padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.register-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.register-form fieldset + fieldset {
+  margin-top: 26px;
+}
+
+.register-form legend {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid var(--line);
+  color: var(--wine-dark);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.register-field {
   min-width: 0;
 }
-.register-form legend {
+
+.register-field label {
+  color: #332632;
+  font-weight: 650;
+}
+
+.register-optional {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.register-field input {
+  margin-top: 6px;
+  border-color: #dcd0da;
+  border-radius: 8px;
   font-size: 16px;
-  font-weight: 700;
-  color: var(--wine-dark);
-  margin-bottom: 18px;
 }
-/* Mensagem de erro logo abaixo do campo; compensa a margem do label. */
-.register-form .field-error {
-  margin: -20px 0 22px;
-  font-size: 13px;
-  color: #b91c1c;
+
+.register-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
 }
-.register-form .password-field + .field-error {
-  margin-top: -20px;
+
+.register-password button {
+  min-height: 48px;
+  padding-inline: 8px;
 }
+
+.register-form .field-error,
 .register-form .field-hint {
-  margin: -18px 0 22px;
-  font-size: 13px;
+  margin: 5px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
+
+.register-form .field-error { color: #b91c1c; }
+.register-form .field-hint { color: var(--muted); }
+
 .register-form input[aria-invalid="true"] {
-  border-color: #fca5a5;
+  border-color: #b91c1c;
   background: #fef2f2;
 }
-.register-form .actions {
-  margin-top: 24px;
+
+.register-form .notice {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+}
+
+.register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.register-actions > button { min-width: min(150px, 100%); }
+
+@media (max-width: 580px) {
+  .register-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .register-actions > button { flex: 1 1 100%; }
 }

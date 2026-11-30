@@ -1,10 +1,12 @@
+import { AccountLayout } from "../../components/AccountLayout/AccountLayout";
 import { useState } from "react";
 import { sendEmailVerification, type User } from "firebase/auth";
 import { isInstitutionalEmail } from "../../utils/registrationValidation";
 import { message } from "../../utils/errors";
 
-export function VerifyEmail({ user, onVerified, onSignOut }: {
+export function VerifyEmail({ user, onVerified, onSignOut, registrationIssue = "" }: {
   user: User;
+  registrationIssue?: string;
   onVerified: () => void;
   onSignOut: () => Promise<void>;
 }) {
@@ -27,11 +29,13 @@ export function VerifyEmail({ user, onVerified, onSignOut }: {
   }
 
   return (
-    <main className="workspace verification">
-      <section className="panel">
-        <h1>{institutional ? "Confirme seu e-mail institucional" : "Use seu e-mail da UFOP"}</h1>
+    <AccountLayout title={institutional ? "Confirme seu e-mail institucional" : "Use seu e-mail da UFOP"}>
+      <div className="verification">
         {institutional ? (
           <>
+            {registrationIssue && !notice && <p role="alert" className="notice warning">
+              Sua conta foi criada. {registrationIssue} Solicite um link para continuar.
+            </p>}
             <p>Abra o link de confirmação de {user.email} e volte a esta tela. Se precisar, solicite outro link.</p>
             <div className="actions">
               <button disabled={busy} onClick={() => void perform(async () => {
@@ -56,7 +60,7 @@ export function VerifyEmail({ user, onVerified, onSignOut }: {
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert" className="notice danger">{error}</p>}
         <button className="text-button" disabled={busy} onClick={() => void perform(onSignOut)}>Sair da conta</button>
-      </section>
-    </main>
+      </div>
+    </AccountLayout>
   );
 }

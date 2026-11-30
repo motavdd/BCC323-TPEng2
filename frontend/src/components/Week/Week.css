@@ -25,9 +25,10 @@
 }
 .class-slot {
   padding: 10px 6px;
-  background: #dbeafe;
+  background: var(--selection);
   color: var(--wine-dark);
-  border: 1px solid #f9a8c9;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--wine);
   border-radius: 6px;
   font-size: 11px;
   margin-bottom: 4px;

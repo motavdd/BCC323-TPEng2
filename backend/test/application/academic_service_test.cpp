@@ -82,6 +82,34 @@ namespace {
             "Disciplina deve voltar a ficar bloqueada");
     }
 
+    void checkCurriculumPublication() {
+        test::MemoryRepository repository;
+        repository.catalog.revision = "revision-1";
+        repository.catalog.illustrative = true;
+        AcademicService service(repository);
+        const RequestContext coordinator{"coordinator", "", true};
+        const RequestContext student{"student", "", true};
+        service.saveProfile(student, {"Aluno", "Computação", "", 1});
+        service.setCompleted(student, "C", true);
+
+        auto first = repository.catalog.subjects.front();
+        SubjectRecord elective{"NEW", "Eletiva", 60, 0, {first.id}, true, false, "elective", 120};
+        auto cyclic = first;
+        cyclic.prerequisites = {elective.id};
+        expectError(403, [&] { service.publishCurriculum(student, "revision-1", {first, elective}); });
+        expectError(409, [&] { service.publishCurriculum(coordinator, "stale", {first, elective}); });
+        expectError(400, [&] { service.publishCurriculum(coordinator, "revision-1", {cyclic, elective}); });
+        expectError(400, [&] { service.publishCurriculum(coordinator, "revision-1", {first, first}); });
+        check(repository.catalog.illustrative, "falhas não publicam alterações");
+
+        const auto saved = service.publishCurriculum(coordinator, "revision-1", {elective, first});
+        check(!saved.illustrative && saved.subjects.front().kind == "elective", "publicação da matriz completa");
+        check(service.summary(student).completed == std::vector<std::string>{"C"}, "publicação preserva conclusões");
+        service.setCompleted(student, "C", false);
+        const auto summary = service.setCompleted(student, first.id, true);
+        check(summary.subjects.at("NEW").state == "blocked", "horas mínimas bloqueiam a eletiva");
+    }
+
     void checkScheduledChanges() {
         test::MemoryRepository repository;
         repository.terms = {
@@ -164,9 +192,13 @@ int main() {
         service.saveProfile(second, {"Outro", "Computação", "", 2});
         
         check(service.profile(first)->courseId == "course", "curso persistente");
+        service.saveProfile(first, {"", "Computação", "course", 1, "001234", "2026-1"});
+        expectError(400, [&] { service.saveProfile(first, {"", "Computação", "course", 1, "001234", "2026-3"}); });
         const auto updated = service.saveProfile(first, {"", "Computação", "course", 20});
         check(updated.period == 20 && updated.displayName == "Aluno",
               "edição aceita o último período e preserva o nome");
+        check(updated.enrollmentNumber == "001234" && updated.entryTerm == "2026-1",
+              "perfil preserva os dados acadêmicos omitidos na atualização");
         check(service.summary(first).subjects.at("B").state == "blocked", "requisito inicial");
         
         auto result = service.setCompleted(first, "A", true);
@@ -195,6 +227,7 @@ int main() {
         repository.catalog.subjects[0].prerequisites = {"B"};
         expectError(503, [&] { service.summary(first); });
         checkScheduledChanges();
+        checkCurriculumPublication();
         testarHistoricoAcademico();
         check(repository.history[first.uid].empty(), "falha não grava histórico");
 

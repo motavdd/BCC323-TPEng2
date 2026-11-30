@@ -108,12 +108,14 @@ namespace {
         subject.id = segment(item["id"].s());
         subject.name = item["name"].s();
         if (item["hours"].i() < 0 || item["hours"].i() > 10000
-            || item["period"].i() < 1 || item["period"].i() > 20) {
+            || item["period"].i() < 0 || item["period"].i() > 20) {
             throw std::invalid_argument("Carga horária ou período inválido");
         }
         subject.hours = static_cast<int>(item["hours"].i());
         subject.period = static_cast<int>(item["period"].i());
         subject.requirementsKnown = item.has("requirementsKnown") && item["requirementsKnown"].b();
+        if (item.has("kind")) subject.kind = item["kind"].s();
+        if (item.has("minimumHours")) subject.minimumHours = static_cast<int>(item["minimumHours"].i());
         if (item.has("prerequisites")) {
             for (const auto& prerequisite : item["prerequisites"]) {
                 subject.prerequisites.push_back(segment(prerequisite.s()));
@@ -148,6 +150,8 @@ namespace {
             data["period"] = subject.period;
             data["prerequisites"] = subject.prerequisites;
             data["requirementsKnown"] = subject.requirementsKnown;
+            data["kind"] = subject.kind;
+            data["minimumHours"] = subject.minimumHours;
         } else {
             const auto& offering = *change.offering;
             auto& data = item["offering"];
@@ -181,22 +185,26 @@ namespace {
             course.revision = raw["updateTime"].s();
         }
 
-        if (course.name.empty() || course.name.size() > 100 || !fields.has("subjects") || fields["subjects"].t() != crow::json::type::List || fields["subjects"].size() == 0 || fields["subjects"].size() > 500) {
+        const auto emptySubjects = crow::json::load("[]");
+        const auto& subjects = fields.has("subjects") ? fields["subjects"] : emptySubjects;
+        if (course.name.empty() || course.name.size() > 100 || subjects.t() != crow::json::type::List || subjects.size() > 500) {
             throw std::invalid_argument("Matriz inválida");
 
         }
         course.illustrative = fields.has("illustrative") && fields["illustrative"].b();
-        for (const auto& s : fields["subjects"]) {
+        for (const auto& s : subjects) {
             bcc323::SubjectRecord subject;
             subject.id = segment(s["id"].s()); subject.name = s["name"].s();
 
-            if (s["hours"].i() < 0 || s["hours"].i() > 10000 || s["period"].i() < 1 || s["period"].i() > 20){
+            if (s["hours"].i() < 0 || s["hours"].i() > 10000 || s["period"].i() < 0 || s["period"].i() > 20){
                 throw std::invalid_argument("Carga horária ou período inválido");
 
             }
 
             subject.hours = static_cast<int>(s["hours"].i()); subject.period = static_cast<int>(s["period"].i());
             subject.requirementsKnown = s.has("requirementsKnown") && s["requirementsKnown"].b();
+            if (s.has("kind")) subject.kind = s["kind"].s();
+            if (s.has("minimumHours")) subject.minimumHours = static_cast<int>(s["minimumHours"].i());
             subject.archived = s.has("archived") && s["archived"].b();
 
             if (s.has("prerequisites")){
@@ -213,6 +221,7 @@ namespace {
                 if (o.has("capacity")) {
                     offering.capacity = static_cast<int>(o["capacity"].i());
                 }
+                if (o.has("professor")) offering.professor = o["professor"].s();
                 for (const auto& t : o["times"]) {
                     offering.times.push_back({t["day"].s(), t["start"].s(), t["end"].s(),
                         t.has("room") ? std::string(t["room"].s()) : ""});
@@ -427,6 +436,8 @@ namespace bcc323 {
 
         const auto fields = crow::json::load(fieldsOf(crow::json::load(raw.dump())).dump());
         AcademicProfile p;
+        if (fields.has("enrollmentNumber")) p.enrollmentNumber = fields["enrollmentNumber"].s();
+        if (fields.has("entryTerm")) p.entryTerm = fields["entryTerm"].s();
         p.displayName = fields["displayName"].s(); p.course = fields["course"].s(); p.period = static_cast<int>(fields["period"].i());
 
         if (fields.has("courseId")) {
@@ -436,6 +447,8 @@ namespace bcc323 {
     }
     void FirestoreRepository::saveProfile(const RequestContext& context, const AcademicProfile& p, bool create) {
         Json fields; fields["displayName"] = p.displayName; fields["course"] = p.course; fields["courseId"] = p.courseId; fields["period"] = p.period;
+        if (p.enrollmentNumber) fields["enrollmentNumber"] = *p.enrollmentNumber;
+        if (p.entryTerm) fields["entryTerm"] = *p.entryTerm;
         write(context, "users/" + segment(context.uid), fields, create ? "createdAt" : "", create);
     }
     std::vector<CourseRecord> FirestoreRepository::courses(const RequestContext& context) {
@@ -495,6 +508,8 @@ namespace bcc323 {
             item["prerequisites"] = subject.prerequisites;
             item["requirementsKnown"] = subject.requirementsKnown;
             item["archived"] = subject.archived;
+            item["kind"] = subject.kind;
+            item["minimumHours"] = subject.minimumHours;
             subjects.push_back(std::move(item));
         }
         for (const auto& offering : catalog.offerings) {
@@ -503,6 +518,7 @@ namespace bcc323 {
             item["subjectId"] = offering.subjectId;
             item["group"] = offering.group;
             item["capacity"] = offering.capacity;
+            item["professor"] = offering.professor;
             std::vector<Json> times;
             for (const auto& slot : offering.times) {
                 Json time;
@@ -516,6 +532,7 @@ namespace bcc323 {
             offerings.push_back(std::move(item));
         }
         Json fields;
+        fields["illustrative"] = catalog.illustrative;
         fields["subjects"] = std::move(subjects);
         fields["offerings"] = std::move(offerings);
         auto saved = catalog;

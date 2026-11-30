@@ -20,7 +20,7 @@ describe('Access (tela de login)', () => {
 
   it('mostra os campos de e-mail e senha ligados aos seus rótulos', () => {
     render(<Access onCreateAccount={vi.fn()} />);
-    expect(screen.getByRole('heading', { name: 'Seja Bem Vindo' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Acesse sua conta' })).toBeInTheDocument();
     expect(screen.getByLabelText('E-mail')).toHaveAttribute('type', 'email');
     expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'password');
   });

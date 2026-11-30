@@ -47,6 +47,13 @@ export function validateRegistration(data: RegistrationData): RegistrationErrors
     errors.period = `Informe um período de ${PERIOD_MIN} a ${PERIOD_MAX}.`;
   }
 
+  if (data.enrollmentNumber?.trim() && !/^\d{1,20}$/.test(data.enrollmentNumber.trim())) {
+    errors.enrollmentNumber = 'Informe até 20 dígitos para a matrícula.';
+  }
+  if (data.entryTerm?.trim() && !/^[1-9]\d{3}-[12]$/.test(data.entryTerm.trim())) {
+    errors.entryTerm = 'Use o formato AAAA-1 ou AAAA-2.';
+  }
+
   return errors;
 }
 

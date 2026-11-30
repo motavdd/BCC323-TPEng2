@@ -1,6 +1,6 @@
 import type { User } from "firebase/auth";
 import { usePlanner } from "../../hooks/usePlanner";
-import { links } from "./constants";
+import { periodLabel, links } from "./constants";
 import { OverviewScreen } from "./OverviewScreen/OverviewScreen";
 import { MatrixScreen } from "./MatrixScreen/MatrixScreen";
 import { HistoryScreen } from "./HistoryScreen/HistoryScreen";
@@ -79,9 +79,6 @@ export function Planner({
     }
     return (
       <>
-        <p className="session" role="status">
-          Sessão iniciada: {user.email}
-        </p>
         {profile.course !== catalog.name ? (
           <Panel tone="warning">
             <h2>Matriz ainda não cadastrada</h2>
@@ -227,7 +224,7 @@ export function Planner({
               : route === "profile"
                 ? "Mantenha curso e período atualizados."
                 : subject
-                  ? `${subject.id} · ${subject.period}º período · ${subject.hours} horas`
+                  ? `${subject.id} · ${periodLabel(subject.period)} · ${subject.hours} horas`
                   : `${profile?.course || ""}${profile ? ` · ${profile.period}º período` : ""}`}
           </p>
         </header>
@@ -246,8 +243,8 @@ export function Planner({
         )}
         {renderContent()}
         <footer>
-          Recorte ilustrativo · Validar matriz, carga horária, ofertas e
-          pré-requisitos com a coordenação. Não realiza matrícula.
+          {catalog?.illustrative && "Matriz ilustrativa · Confira os dados com a coordenação. "}
+          Planejamento acadêmico
         </footer>
       </main>
     </div>

@@ -46,6 +46,14 @@ describe('registerStudent', () => {
     expect(saveProfile.mock.invocationCallOrder[0]).toBeLessThan(sendVerification.mock.invocationCallOrder[0]);
   });
 
+  it('envia os dados acadêmicos opcionais e preserva zeros na matrícula', async () => {
+    createUser.mockResolvedValue({ user: { uid: 'aluno-1' } } as never);
+    await registerStudent({ ...dados, enrollmentNumber: ' 001234 ', entryTerm: '2026-1' });
+    expect(saveProfile).toHaveBeenCalledWith(expect.objectContaining({
+      enrollmentNumber: '001234', entryTerm: '2026-1',
+    }));
+  });
+
   it('não tenta salvar o perfil se a conta não foi criada', async () => {
     createUser.mockRejectedValue({ code: 'auth/email-already-in-use' });
     await expect(registerStudent(dados)).rejects.toEqual({ code: 'auth/email-already-in-use' });

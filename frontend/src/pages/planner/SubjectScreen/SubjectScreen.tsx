@@ -66,10 +66,11 @@ export function SubjectScreen({
         <>
           <Panel tone="highlight">
             <h2>{labels[state.state]}</h2>
+            {!!subject.minimumHours && <p>Exige pelo menos {subject.minimumHours} h concluídas.</p>}
             {subject.prerequisites.length === 0 ? (
               <p>
                 {subject.requirementsKnown
-                  ? "Nenhum pré-requisito indicado neste cenário ilustrativo."
+                  ? "Nenhuma disciplina exigida como pré-requisito."
                   : "Os requisitos desta disciplina ainda precisam de validação."}
               </p>
             ) : (
@@ -88,10 +89,8 @@ export function SubjectScreen({
                 ))}
               </ul>
             )}
-            <p className="muted">
-              Confira as regras da sua versão curricular antes de usar a
-              informação.
-            </p>
+            {!subject.requirementsKnown && subject.prerequisites.length > 0 &&
+              <p className="muted">A coordenação ainda precisa conferir os requisitos deste componente.</p>}
           </Panel>
           <Panel>
             <h2>

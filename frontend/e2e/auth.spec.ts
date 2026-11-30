@@ -71,7 +71,7 @@ test('fluxo completo (#21): cadastro, saída, login de novo e sessão mantida ao
   const email = await cadastrarAluno(page, senha);
 
   await page.getByRole('button', { name: 'Sair' }).click();
-  await expect(page.getByRole('heading', { name: 'Seja Bem Vindo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible();
 
   await page.getByLabel('E-mail', { exact: true }).fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(senha);

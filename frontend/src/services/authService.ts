@@ -17,6 +17,8 @@ export async function registerStudent(data: RegistrationData): Promise<void> {
     displayName: data.name.trim(),
     course: data.course.trim(),
     period: data.period,
+    ...(data.enrollmentNumber?.trim() && { enrollmentNumber: data.enrollmentNumber.trim() }),
+    ...(data.entryTerm?.trim() && { entryTerm: data.entryTerm.trim() }),
   });
   await sendEmailVerification(user);
 }
