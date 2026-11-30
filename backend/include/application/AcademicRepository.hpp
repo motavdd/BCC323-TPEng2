@@ -15,7 +15,7 @@ namespace bcc323 {
     };
 
     // UID é a identidade persistente. Nunca se recebe o UID do corpo da requisição.
-    struct RequestContext { std::string uid; std::string token; };
+    struct RequestContext { std::string uid; std::string token; bool emailVerified = false; };
 
     struct AcademicProfile { std::string displayName; std::string course; std::string courseId; int period = 1; };
 
@@ -24,13 +24,15 @@ namespace bcc323 {
         int hours = 0, period = 1;
         std::vector<std::string> prerequisites;
         bool requirementsKnown = false;
+        bool archived = false;
     };
 
-    struct ClassTimeRecord { std::string day, start, end; std::string room{}; };
+    struct ClassTimeRecord { std::string day, start, end, room; };
 
     struct OfferingRecord {
         std::string id, subjectId, group;
         std::vector<ClassTimeRecord> times;
+        int capacity = 0;
         std::string professor{};
     };
 
@@ -39,6 +41,7 @@ namespace bcc323 {
         bool illustrative = false;
         std::vector<SubjectRecord> subjects;
         std::vector<OfferingRecord> offerings;
+        std::string revision;
     };
 
     struct AcademicTerm { std::string id, start, end; };
@@ -71,6 +74,8 @@ namespace bcc323 {
         virtual std::vector<CourseRecord> courses(const RequestContext&) = 0;
         virtual CourseRecord course(const RequestContext&, const std::string& courseId) = 0;
         virtual std::vector<std::string> completed(const RequestContext&) = 0;
+        virtual std::optional<std::string> coordinatorCourse(const RequestContext&) = 0;
+        virtual CourseRecord saveCatalog(const CourseRecord&) = 0;
         virtual std::map<std::string, std::string> completedNames(const RequestContext&) = 0;
         virtual void setCompleted(const RequestContext&, const std::string&, bool, const std::string&) = 0;
         virtual bool coordinates(const RequestContext&, const std::string&) = 0;

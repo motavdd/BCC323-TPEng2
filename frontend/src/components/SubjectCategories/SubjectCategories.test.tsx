@@ -4,10 +4,10 @@ import type { Evaluation, Subject } from "../../services/api";
 import { SubjectCategories } from "./SubjectCategories";
 
 const subjects: Subject[] = [
-  { id: "BCC201", name: "Introdução à Programação", period: 1, hours: 90, prerequisites: [], requirementsKnown: true },
-  { id: "BCC101", name: "Matemática Discreta", period: 1, hours: 60, prerequisites: [], requirementsKnown: true },
-  { id: "BCC202", name: "Estrutura de Dados I", period: 2, hours: 90, prerequisites: ["BCC201"], requirementsKnown: true },
-  { id: "BCC203", name: "Estrutura de Dados II", period: 3, hours: 60, prerequisites: ["BCC202"], requirementsKnown: true },
+  { id: "BCC201", name: "Introdução à Programação", period: 1, hours: 90, prerequisites: [], requirementsKnown: true, archived: false },
+  { id: "BCC101", name: "Matemática Discreta", period: 1, hours: 60, prerequisites: [], requirementsKnown: true, archived: false },
+  { id: "BCC202", name: "Estrutura de Dados I", period: 2, hours: 90, prerequisites: ["BCC201"], requirementsKnown: true, archived: false },
+  { id: "BCC203", name: "Estrutura de Dados II", period: 3, hours: 60, prerequisites: ["BCC202"], requirementsKnown: true, archived: false },
 ];
 
 const states: Evaluation["subjects"] = {
