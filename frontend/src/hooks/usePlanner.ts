@@ -52,7 +52,11 @@ export function usePlanner(user: User) {
       const version = ++refreshVersion;
       const history = historyVersion.current;
       try {
-        const [curriculum, summary] = await Promise.all([academicApi.curriculum(), academicApi.summary()]);
+        const [curriculum, summary, nextSemester] = await Promise.all([
+          academicApi.curriculum(),
+          academicApi.summary(),
+          academicApi.planning(),
+        ]);
         if (!active || version !== refreshVersion) return;
         if (history !== historyVersion.current) {
           void refreshAcademicData();
@@ -61,6 +65,7 @@ export function usePlanner(user: User) {
         setCatalog(curriculum);
         setCompleted(summary.completed);
         setEvaluation(summary);
+        setPlanning(nextSemester);
       } catch (cause) {
         if (active && version === refreshVersion) setError(message(cause));
       }

@@ -32,13 +32,20 @@
   display: grid;
   gap: 10px;
 }
-.sidebar nav a {
+.sidebar nav :is(a, button) {
   color: #52525b;
   font-size: 13px;
+  line-height: 1.4;
   padding: 14px 12px;
   border-radius: 8px;
 }
-.sidebar nav a[aria-current] {
+.sidebar nav button {
+  border: 0;
+  background: transparent;
+  font-weight: inherit;
+  text-align: left;
+}
+.sidebar nav :is(a, button)[aria-current] {
   background: var(--selection);
   color: var(--wine);
   font-weight: 700;
@@ -95,7 +102,7 @@
     gap: 4px;
     flex-wrap: wrap;
   }
-  .sidebar nav a {
+  .sidebar nav :is(a, button) {
     padding: 12px;
   }
   .logout {

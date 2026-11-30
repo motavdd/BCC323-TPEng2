@@ -1,4 +1,3 @@
-import "./Planner.css";
 import type { User } from "firebase/auth";
 import { usePlanner } from "../../hooks/usePlanner";
 import { links } from "./constants";

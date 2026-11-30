@@ -98,63 +98,71 @@ export function Coordinator({ onSignOut }: { onSignOut: () => Promise<void> }) {
       </aside>
       <main className="workspace">
         <header>
-          <h1>{tab === "subject" ? "Matriz curricular" : "Turmas e horários"}</h1>
-          {catalog && <p>{catalog.name}{catalog.illustrative ? " · Catálogo ilustrativo" : ""}</p>}
+          <div>
+            <h1>{tab === "subject" ? "Matriz curricular" : "Turmas e horários"}</h1>
+            {catalog && <p>{catalog.name}{catalog.illustrative ? " · Catálogo ilustrativo" : ""}</p>}
+          </div>
+          {catalog && !editor && (tab === "subject"
+            ? <button disabled={busy} onClick={() => openEditor({ kind: "subject" })}>Nova disciplina</button>
+            : <button disabled={busy || !subjects.length}
+                onClick={() => openEditor({ kind: "offering" })}>Nova turma</button>)}
         </header>
         {notice && <p role="status" className="notice success">{notice}</p>}
         {!editor && feedback}
         {!catalog && !error && <p role="status">Carregando matriz…</p>}
         {catalog && tab === "subject" && (
           <>
-            <div className="actions">
-              <button disabled={busy} onClick={() => openEditor({ kind: "subject" })}>Nova disciplina</button>
-            </div>
             {editor?.kind === "subject" && <SubjectForm key={editor.id ?? "new"} subject={editSubject}
               catalog={catalog} busy={busy} onCancel={() => openEditor()} feedback={feedback}
               onSave={(id, data) => change("subject", id, data)} />}
-            {catalog.subjects.map((item) => <Panel key={item.id}>
-              <h2>{item.id} · {item.name}</h2>
-              <p>{item.hours} h · {item.period}º período{item.archived && " · Arquivada"}</p>
-              <p>Pré-requisitos: {item.prerequisites.join(", ") || (item.requirementsKnown ? "Nenhum" : "A validar")}</p>
-              {!item.archived && <div className="actions">
-                <button className="secondary" disabled={busy} aria-label={`Editar disciplina ${item.id}`}
-                  onClick={() => openEditor({ kind: "subject", id: item.id })}>Editar</button>
-                <button className="text-button" disabled={busy} aria-label={`Arquivar disciplina ${item.id}`}
-                  onClick={() => {
-                    if (window.confirm(`Arquivar ${item.id}? As turmas serão retiradas e o histórico será preservado.`)) {
-                      change("subject", item.id);
-                    }
-                  }}>Arquivar</button>
-              </div>}
-            </Panel>)}
+            <div className="coordinator-catalog">
+              {!catalog.subjects.length && <Panel><p>Nenhuma disciplina cadastrada.</p></Panel>}
+              {catalog.subjects.map((item) => <Panel key={item.id}>
+                <h2>{item.id} · {item.name}</h2>
+                <p>{item.hours} h · {item.period}º período{item.archived && " · Arquivada"}</p>
+                <p>Pré-requisitos: {item.prerequisites.join(", ") || (item.requirementsKnown ? "Nenhum" : "A validar")}</p>
+                {!item.archived && <div className="actions">
+                  <button className="secondary" disabled={busy} aria-label={`Editar disciplina ${item.id}`}
+                    onClick={() => openEditor({ kind: "subject", id: item.id })}>Editar</button>
+                  <button className="text-button" disabled={busy} aria-label={`Arquivar disciplina ${item.id}`}
+                    onClick={() => {
+                      if (window.confirm(`Arquivar ${item.id}? As turmas serão retiradas e o histórico será preservado.`)) {
+                        change("subject", item.id);
+                      }
+                    }}>Arquivar</button>
+                </div>}
+              </Panel>)}
+            </div>
           </>
         )}
         {catalog && tab === "offering" && (
           <>
-            <div className="actions">
-              <button disabled={busy || !subjects.length} onClick={() => openEditor({ kind: "offering" })}>Nova turma</button>
-            </div>
             {editor?.kind === "offering" && <OfferingForm key={editor.id ?? "new"} offering={editOffering}
               catalog={catalog} subjects={subjects} busy={busy} onCancel={() => openEditor()} feedback={feedback}
               onSave={(id, data) => change("offering", id, data)} />}
-            {!catalog.offerings.length && <p>Nenhuma turma cadastrada.</p>}
-            {catalog.offerings.map((item) => <Panel key={item.id}>
-              <h2>{item.id} · {item.subjectId} · Turma {item.group}</h2>
-              <p>{item.capacity} vagas</p>
-              <ul>
-                {item.times.map((slot) => <li key={`${slot.day}-${slot.start}`}>
-                  {slot.day} {slot.start}–{slot.end}{slot.room && ` · ${slot.room}`}
-                </li>)}
-              </ul>
-              <div className="actions">
-                <button className="secondary" disabled={busy} aria-label={`Editar turma ${item.id}`}
-                  onClick={() => openEditor({ kind: "offering", id: item.id })}>Editar</button>
-                <button className="text-button" disabled={busy} aria-label={`Remover turma ${item.id}`}
-                  onClick={() => {
-                    if (window.confirm(`Remover a turma ${item.id}?`)) change("offering", item.id);
-                  }}>Remover</button>
-              </div>
-            </Panel>)}
+            <div className="coordinator-catalog">
+              {!catalog.offerings.length && <Panel>
+                <p>Nenhuma turma cadastrada.</p>
+                {!subjects.length && <p className="muted">Cadastre uma disciplina antes de criar uma turma.</p>}
+              </Panel>}
+              {catalog.offerings.map((item) => <Panel key={item.id}>
+                <h2>{item.id} · {item.subjectId} · Turma {item.group}</h2>
+                <p>{item.capacity} vagas</p>
+                <ul>
+                  {item.times.map((slot) => <li key={`${slot.day}-${slot.start}`}>
+                    {slot.day} {slot.start}–{slot.end}{slot.room && ` · ${slot.room}`}
+                  </li>)}
+                </ul>
+                <div className="actions">
+                  <button className="secondary" disabled={busy} aria-label={`Editar turma ${item.id}`}
+                    onClick={() => openEditor({ kind: "offering", id: item.id })}>Editar</button>
+                  <button className="text-button" disabled={busy} aria-label={`Remover turma ${item.id}`}
+                    onClick={() => {
+                      if (window.confirm(`Remover a turma ${item.id}?`)) change("offering", item.id);
+                    }}>Remover</button>
+                </div>
+              </Panel>)}
+            </div>
           </>
         )}
       </main>

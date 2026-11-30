@@ -1,23 +1,40 @@
-.coordinator nav button {
-  width: 100%;
-  text-align: left;
-  color: var(--wine-dark);
-  background: transparent;
-  border-color: transparent;
+.coordinator .workspace > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.coordinator nav button[aria-current="page"] {
-  background: var(--selection);
-  border-color: var(--line);
+.coordinator-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+}
+
+.coordinator-catalog > .panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.coordinator-catalog h2 {
+  font-size: 1.125rem;
+}
+
+.coordinator-catalog .actions {
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .coordinator .actions {
   gap: 12px;
-  margin-top: 16px;
 }
 
 .coordinator .actions button {
   min-width: 0;
+  text-align: center;
 }
 
 .coordinator-form {
@@ -32,6 +49,21 @@
   border: 0;
   padding: 0;
   margin: 0;
+}
+
+.coordinator-form fieldset.coordinator-slot {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.coordinator-slot legend {
+  font-weight: 700;
+  padding-inline: 4px;
+}
+
+.coordinator-slot .text-button {
+  justify-self: start;
 }
 
 .coordinator-form label:not(.check-field) {
@@ -94,12 +126,10 @@
 @media (max-width: 650px) {
   .coordinator .panel {
     padding: 16px;
-    margin-bottom: 16px;
   }
 
-  .coordinator nav button {
-    width: auto;
-    padding-inline: 12px;
+  .coordinator .workspace > header > button {
+    width: 100%;
   }
 
   .coordinator .actions button {

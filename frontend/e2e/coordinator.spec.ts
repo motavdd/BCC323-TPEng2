@@ -59,6 +59,13 @@ test('coordenação altera seu catálogo e os dados persistem no Firestore', asy
     await page.getByLabel('Senha', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page.getByText(courseName)).toBeVisible();
+    const shell = page.locator('.app-shell');
+    await expect(shell).toHaveCSS('display', 'grid');
+    const desktopViewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(shell).toHaveCSS('display', 'block');
+    await expect(page.getByRole('button', { name: 'Nova disciplina' })).toBeInViewport();
+    await page.setViewportSize(desktopViewport);
     await page.getByRole('button', { name: 'Nova disciplina' }).click();
     await page.getByLabel('Código da disciplina').fill('NOVA');
     await page.getByLabel('Nome da disciplina').fill('Disciplina nova');

@@ -1,4 +1,5 @@
 import "./App.css";
+import "./AppShell.css";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { auth } from "../services/firebase";
