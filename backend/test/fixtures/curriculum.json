@@ -12,6 +12,22 @@
       "requirementsKnown": true
     },
     {
+      "id": "BCC265",
+      "name": "Eletrônica para Computação",
+      "hours": 90,
+      "period": 1,
+      "prerequisites": [],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC501",
+      "name": "Introdução à Ciência da Computação",
+      "hours": 30,
+      "period": 1,
+      "prerequisites": [],
+      "requirementsKnown": true
+    },
+    {
       "id": "MTM122",
       "name": "Cálculo Diferencial e Integral I",
       "hours": 90,
@@ -20,10 +36,18 @@
       "requirementsKnown": true
     },
     {
+      "id": "MTM131",
+      "name": "Geometria Analítica e Cálculo Vetorial",
+      "hours": 60,
+      "period": 1,
+      "prerequisites": [],
+      "requirementsKnown": true
+    },
+    {
       "id": "BCC101",
       "name": "Matemática Discreta I",
       "hours": 60,
-      "period": 1,
+      "period": 2,
       "prerequisites": [],
       "requirementsKnown": true
     },
@@ -42,85 +66,214 @@
       "name": "Organização de Computadores",
       "hours": 60,
       "period": 2,
+      "prerequisites": [
+        "BCC201"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC324",
+      "name": "Interação Humano-Computador",
+      "hours": 60,
+      "period": 2,
       "prerequisites": [],
-      "requirementsKnown": false
+      "requirementsKnown": true
+    },
+    {
+      "id": "EAD700",
+      "name": "Prática de Leitura e Produção de Textos",
+      "hours": 60,
+      "period": 2,
+      "prerequisites": [],
+      "requirementsKnown": true
     },
     {
       "id": "MTM123",
       "name": "Cálculo Diferencial e Integral II",
       "hours": 60,
       "period": 2,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "MTM122"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC102",
+      "name": "Matemática Discreta II",
+      "hours": 60,
+      "period": 3,
+      "prerequisites": [
+        "BCC101"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC203",
       "name": "Estrutura de Dados II",
       "hours": 60,
       "period": 3,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC202"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC221",
       "name": "Programação Orientada a Objetos",
       "hours": 60,
       "period": 3,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC202"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC222",
+      "name": "Programação Funcional",
+      "hours": 60,
+      "period": 3,
+      "prerequisites": [
+        "BCC201"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC263",
+      "name": "Arquitetura de Computadores",
+      "hours": 60,
+      "period": 3,
+      "prerequisites": [
+        "BCC266"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "MTM112",
       "name": "Introdução à Álgebra Linear",
       "hours": 60,
       "period": 3,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "MTM131"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC204",
       "name": "Teoria dos Grafos",
       "hours": 60,
       "period": 4,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC202"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC264",
       "name": "Sistemas Operacionais",
       "hours": 60,
       "period": 4,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC202",
+        "BCC263"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC322",
       "name": "Engenharia de Software I",
       "hours": 60,
       "period": 4,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC221"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC361",
+      "name": "Redes de Computadores",
+      "hours": 60,
+      "period": 4,
+      "prerequisites": [
+        "BCC266"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC760",
+      "name": "Cálculo Numérico",
+      "hours": 60,
+      "period": 4,
+      "prerequisites": [
+        "BCC201",
+        "MTM112"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "EST202",
+      "name": "Estatística e Probabilidade",
+      "hours": 60,
+      "period": 4,
+      "prerequisites": [
+        "MTM122"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC241",
       "name": "Projeto e Análise de Algoritmos",
       "hours": 60,
       "period": 5,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC204"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC244",
+      "name": "Teoria da Computação",
+      "hours": 60,
+      "period": 5,
+      "prerequisites": [
+        "BCC102",
+        "BCC204"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC321",
       "name": "Banco de Dados I",
       "hours": 60,
       "period": 5,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC203"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC323",
       "name": "Engenharia de Software II",
       "hours": 60,
+      "period": 5,
+      "prerequisites": [
+        "BCC322"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC362",
+      "name": "Sistemas Distribuídos",
+      "hours": 60,
+      "period": 5,
+      "prerequisites": [
+        "BCC361"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC502",
+      "name": "Metodologia Científica em Ciência da Computação",
+      "hours": 30,
       "period": 5,
       "prerequisites": [],
       "requirementsKnown": false
@@ -130,31 +283,62 @@
       "name": "Inteligência Artificial",
       "hours": 60,
       "period": 6,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC101",
+        "BCC202"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC326",
+      "name": "Processamento de Imagens",
+      "hours": 60,
+      "period": 6,
+      "prerequisites": [
+        "BCC202"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC327",
       "name": "Computação Gráfica",
       "hours": 60,
       "period": 6,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC202",
+        "MTM112"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC328",
       "name": "Construção de Compiladores I",
       "hours": 60,
       "period": 6,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC222",
+        "BCC244"
+      ],
+      "requirementsKnown": true
+    },
+    {
+      "id": "BCC342",
+      "name": "Introdução à Otimização",
+      "hours": 60,
+      "period": 6,
+      "prerequisites": [
+        "BCC202"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "BCC392",
       "name": "Monografia I",
       "hours": 120,
       "period": 7,
-      "prerequisites": [],
+      "prerequisites": [
+        "BCC502"
+      ],
       "requirementsKnown": false
     },
     {
@@ -166,8 +350,8 @@
       "requirementsKnown": false
     },
     {
-      "id": "ELT002",
-      "name": "Disciplina Eletiva",
+      "id": "FIL101",
+      "name": "Introdução à História da Filosofia",
       "hours": 60,
       "period": 7,
       "prerequisites": [],
@@ -178,8 +362,10 @@
       "name": "Monografia II",
       "hours": 120,
       "period": 8,
-      "prerequisites": [],
-      "requirementsKnown": false
+      "prerequisites": [
+        "BCC392"
+      ],
+      "requirementsKnown": true
     },
     {
       "id": "DIR260",
@@ -196,40 +382,946 @@
       "period": 8,
       "prerequisites": [],
       "requirementsKnown": false
+    },
+    {
+      "id": "ELT001",
+      "name": "Disciplina Eletiva",
+      "hours": 60,
+      "period": 6,
+      "prerequisites": [],
+      "requirementsKnown": false
+    },
+    {
+      "id": "ELT002",
+      "name": "Disciplina Eletiva",
+      "hours": 60,
+      "period": 7,
+      "prerequisites": [],
+      "requirementsKnown": false
+    },
+    {
+      "id": "ELT003",
+      "name": "Disciplina Eletiva",
+      "hours": 60,
+      "period": 7,
+      "prerequisites": [],
+      "requirementsKnown": false
+    },
+    {
+      "id": "ELT004",
+      "name": "Disciplina Eletiva",
+      "hours": 60,
+      "period": 7,
+      "prerequisites": [],
+      "requirementsKnown": false
+    },
+    {
+      "id": "ELT005",
+      "name": "Disciplina Eletiva",
+      "hours": 60,
+      "period": 8,
+      "prerequisites": [],
+      "requirementsKnown": false
+    },
+    {
+      "id": "ELT006",
+      "name": "Disciplina Eletiva",
+      "hours": 60,
+      "period": 8,
+      "prerequisites": [],
+      "requirementsKnown": false
     }
   ],
   "offerings": [
     {
-      "id": "BCC202-A",
-      "subjectId": "BCC202",
-      "group": "A",
+      "id": "BCC101-21",
+      "subjectId": "BCC101",
+      "group": "21",
       "times": [
         {
           "day": "Seg",
-          "start": "08:00",
-          "end": "10:00"
+          "start": "15:20",
+          "end": "17:00"
         },
         {
           "day": "Qua",
-          "start": "08:00",
-          "end": "10:00"
+          "start": "15:20",
+          "end": "17:00"
         }
       ]
     },
     {
-      "id": "BCC202-B",
-      "subjectId": "BCC202",
-      "group": "B",
+      "id": "BCC101-22",
+      "subjectId": "BCC101",
+      "group": "22",
       "times": [
         {
           "day": "Ter",
-          "start": "10:00",
+          "start": "10:10",
           "end": "12:00"
         },
         {
           "day": "Qui",
-          "start": "10:00",
+          "start": "10:10",
           "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC102-11",
+      "subjectId": "BCC102",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qua",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC760-1",
+      "subjectId": "BCC760",
+      "group": "1",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC760-2",
+      "subjectId": "BCC760",
+      "group": "2",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "19:00",
+          "end": "20:40"
+        },
+        {
+          "day": "Qui",
+          "start": "21:00",
+          "end": "22:40"
+        }
+      ]
+    },
+    {
+      "id": "BCC760-3",
+      "subjectId": "BCC760",
+      "group": "3",
+      "times": [
+        {
+          "day": "Qua",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Sex",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC265-1",
+      "subjectId": "BCC265",
+      "group": "1",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "15:20",
+          "end": "17:00"
+        },
+        {
+          "day": "Ter",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC265-2",
+      "subjectId": "BCC265",
+      "group": "2",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "17:10",
+          "end": "18:50"
+        },
+        {
+          "day": "Ter",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC222-21",
+      "subjectId": "BCC222",
+      "group": "21",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "08:20",
+          "end": "10:10"
+        },
+        {
+          "day": "Qua",
+          "start": "08:20",
+          "end": "10:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC222-22",
+      "subjectId": "BCC222",
+      "group": "22",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "08:20",
+          "end": "10:10"
+        },
+        {
+          "day": "Qua",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC266-11",
+      "subjectId": "BCC266",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC202-1",
+      "subjectId": "BCC202",
+      "group": "1",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Ter",
+          "start": "15:20",
+          "end": "17:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC202-2",
+      "subjectId": "BCC202",
+      "group": "2",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "15:20",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC202-3",
+      "subjectId": "BCC202",
+      "group": "3",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "15:20",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC202-4",
+      "subjectId": "BCC202",
+      "group": "4",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "17:10",
+          "end": "18:50"
+        }
+      ]
+    },
+    {
+      "id": "BCC221-11",
+      "subjectId": "BCC221",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "15:20",
+          "end": "17:00"
+        },
+        {
+          "day": "Qui",
+          "start": "15:20",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC201-51",
+      "subjectId": "BCC201",
+      "group": "51",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qua",
+          "start": "15:20",
+          "end": "17:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC201-52",
+      "subjectId": "BCC201",
+      "group": "52",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qua",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC201-53",
+      "subjectId": "BCC201",
+      "group": "53",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "17:10",
+          "end": "18:50"
+        },
+        {
+          "day": "Ter",
+          "start": "17:10",
+          "end": "18:50"
+        },
+        {
+          "day": "Qua",
+          "start": "17:10",
+          "end": "18:50"
+        }
+      ]
+    },
+    {
+      "id": "BCC201-54",
+      "subjectId": "BCC201",
+      "group": "54",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "08:20",
+          "end": "10:10"
+        },
+        {
+          "day": "Ter",
+          "start": "08:20",
+          "end": "10:10"
+        },
+        {
+          "day": "Qui",
+          "start": "08:20",
+          "end": "10:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC201-55",
+      "subjectId": "BCC201",
+      "group": "55",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Ter",
+          "start": "08:20",
+          "end": "10:10"
+        },
+        {
+          "day": "Qui",
+          "start": "08:20",
+          "end": "10:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC203-11",
+      "subjectId": "BCC203",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC204-11",
+      "subjectId": "BCC204",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qua",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC241-11",
+      "subjectId": "BCC241",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qua",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC244-11",
+      "subjectId": "BCC244",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qua",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC263-11",
+      "subjectId": "BCC263",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC264-11",
+      "subjectId": "BCC264",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC321-11",
+      "subjectId": "BCC321",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC322-11",
+      "subjectId": "BCC322",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "15:20",
+          "end": "17:00"
+        },
+        {
+          "day": "Qui",
+          "start": "15:20",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC323-11",
+      "subjectId": "BCC323",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "08:20",
+          "end": "10:10"
+        },
+        {
+          "day": "Qua",
+          "start": "08:20",
+          "end": "10:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC324-11",
+      "subjectId": "BCC324",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qua",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC325-11",
+      "subjectId": "BCC325",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qua",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC326-11",
+      "subjectId": "BCC326",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "13:30",
+          "end": "15:10"
+        },
+        {
+          "day": "Qui",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC327-11",
+      "subjectId": "BCC327",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "15:20",
+          "end": "17:00"
+        },
+        {
+          "day": "Qua",
+          "start": "15:20",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC328-11",
+      "subjectId": "BCC328",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "08:20",
+          "end": "10:10"
+        },
+        {
+          "day": "Qua",
+          "start": "08:20",
+          "end": "10:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC342-21",
+      "subjectId": "BCC342",
+      "group": "21",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC342-22",
+      "subjectId": "BCC342",
+      "group": "22",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "19:00",
+          "end": "20:40"
+        },
+        {
+          "day": "Qua",
+          "start": "21:00",
+          "end": "22:40"
+        }
+      ]
+    },
+    {
+      "id": "BCC361-11",
+      "subjectId": "BCC361",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC362-11",
+      "subjectId": "BCC362",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "10:10",
+          "end": "12:00"
+        },
+        {
+          "day": "Qui",
+          "start": "10:10",
+          "end": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC392-1",
+      "subjectId": "BCC392",
+      "group": "1",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "08:20",
+          "end": "12:00"
+        },
+        {
+          "day": "Sáb",
+          "start": "13:30",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC392-2",
+      "subjectId": "BCC392",
+      "group": "2",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "08:20",
+          "end": "12:00"
+        },
+        {
+          "day": "Sáb",
+          "start": "13:30",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC392-3",
+      "subjectId": "BCC392",
+      "group": "3",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "08:20",
+          "end": "12:00"
+        },
+        {
+          "day": "Sáb",
+          "start": "13:30",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC392-4",
+      "subjectId": "BCC392",
+      "group": "4",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "08:20",
+          "end": "12:00"
+        },
+        {
+          "day": "Sáb",
+          "start": "13:30",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC392-5",
+      "subjectId": "BCC392",
+      "group": "5",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "08:20",
+          "end": "12:00"
+        },
+        {
+          "day": "Sáb",
+          "start": "13:30",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC392-6",
+      "subjectId": "BCC392",
+      "group": "6",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "08:20",
+          "end": "12:00"
+        },
+        {
+          "day": "Sáb",
+          "start": "13:30",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC393-1",
+      "subjectId": "BCC393",
+      "group": "1",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "15:20",
+          "end": "22:40"
+        }
+      ]
+    },
+    {
+      "id": "BCC393-2",
+      "subjectId": "BCC393",
+      "group": "2",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "15:20",
+          "end": "22:40"
+        }
+      ]
+    },
+    {
+      "id": "BCC393-3",
+      "subjectId": "BCC393",
+      "group": "3",
+      "times": [
+        {
+          "day": "Sáb",
+          "start": "15:20",
+          "end": "22:40"
+        }
+      ]
+    },
+    {
+      "id": "BCC501-11",
+      "subjectId": "BCC501",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "13:30",
+          "end": "15:10"
+        }
+      ]
+    },
+    {
+      "id": "BCC502-11",
+      "subjectId": "BCC502",
+      "group": "11",
+      "times": [
+        {
+          "day": "Seg",
+          "start": "15:20",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "BCC503-11",
+      "subjectId": "BCC503",
+      "group": "11",
+      "times": [
+        {
+          "day": "Ter",
+          "start": "15:20",
+          "end": "17:00"
         }
       ]
     }

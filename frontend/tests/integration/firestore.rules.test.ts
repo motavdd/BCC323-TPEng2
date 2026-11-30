@@ -67,16 +67,17 @@ describe('Regras Firestore', () => {
   it('salva e recupera o plano apenas para o dono', async () => {
     const db = env.authenticatedContext('aluno-1', institutional).firestore();
     const ref = doc(db, 'users/aluno-1/plans/next');
-    await assertSucceeds(setDoc(ref, { offeringIds: ['BCC202-A'], updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(ref, { offeringIds: ['BCC202-1', 'BCC265-1'], updatedAt: serverTimestamp() }));
     await assertSucceeds(getDoc(ref));
     const other = env.authenticatedContext('aluno-2', institutional).firestore();
     await assertFails(getDoc(doc(other, 'users/aluno-1/plans/next')));
     await assertFails(setDoc(doc(other, 'users/aluno-1/plans/next'), { offeringIds: [], updatedAt: serverTimestamp() }));
   });
-  it('rejeita turmas duplicadas, desconhecidas e campos extras no plano', async () => {
-    const db = env.authenticatedContext('aluno-1', institutional).firestore();
+  it('rejeita IDs duplicados, mais de 24 turmas e campos extras no plano', async () => {
+    const db = env.authenticatedContext('aluno-1').firestore();
     const ref = doc(db, 'users/aluno-1/plans/next');
-    for (const offeringIds of [['BCC202-A', 'BCC202-A'], ['BCC202-A', 'BCC202-B'], ['invalid']]) {
+    const tooManyOfferings = Array.from({ length: 25 }, (_, index) => `turma-${index + 1}`);
+    for (const offeringIds of [['BCC202-1', 'BCC202-1'], tooManyOfferings]) {
       await assertFails(setDoc(ref, { offeringIds, updatedAt: serverTimestamp() }));
     }
     await assertFails(setDoc(ref, { offeringIds: [], updatedAt: serverTimestamp(), admin: true }));

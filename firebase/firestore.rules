@@ -55,6 +55,8 @@ service cloud.firestore {
         allow delete: if verifiedOwner(userId);
       }
 
+      // O Firestore valida a estrutura do plano. O planejador usa o catálogo
+      // para verificar as turmas e manter uma seleção por disciplina.
       match /plans/{planId} {
         allow get, list: if verifiedOwner(userId);
         allow create, update: if verifiedOwner(userId)
@@ -62,9 +64,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['offeringIds', 'updatedAt'])
           && request.resource.data.offeringIds is list
           && request.resource.data.offeringIds.size() <= 24
-          && request.resource.data.offeringIds.toSet().hasOnly(['BCC202-A', 'BCC202-B'])
           && request.resource.data.offeringIds.toSet().size() == request.resource.data.offeringIds.size()
-          && !(request.resource.data.offeringIds.hasAll(['BCC202-A', 'BCC202-B']))
           && request.resource.data.updatedAt == request.time;
         allow delete: if verifiedOwner(userId);
       }

@@ -19,6 +19,7 @@ test('coordenação altera seu catálogo e os dados persistem no Firestore', asy
   const firestore = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
   const db = `http://${firestore}/v1/projects/demo-bcc323/databases/(default)/documents`;
   const courseUrl = `${db}/courses/${courseId}`;
+  const originalCourseUrl = `${db}/courses/computacao-exemplo`;
   const grantUrl = `${db}/coordinators/${coordinator.localId}`;
   const auth = (idToken: string) => ({ Authorization: `Bearer ${idToken}` });
   const studentContext = await browser.newContext({ baseURL });
@@ -31,6 +32,10 @@ test('coordenação altera seu catálogo e os dados persistem no Firestore', asy
   const claims = JSON.parse(Buffer.from(payload, 'base64url').toString());
   const forged = `${head}.${Buffer.from(JSON.stringify({ ...claims, aud: 'another-project' })).toString('base64url')}.`;
   expect((await request.get('/api/me', { headers: auth(forged) })).status()).toBe(401);
+
+  const originalBefore = await request.get(originalCourseUrl, { headers: owner });
+  expect(originalBefore.ok()).toBeTruthy();
+  const { fields: originalFields } = await originalBefore.json();
 
   expect((await request.patch(courseUrl, { headers: owner, data: { fields: {
     name: { stringValue: courseName },
@@ -150,8 +155,9 @@ test('coordenação altera seu catálogo e os dados persistem no Firestore', asy
 
     expect((await request.delete(grantUrl, { headers: owner })).ok()).toBeTruthy();
     expect((await request.get('/api/coordinator/curriculum', { headers })).status()).toBe(403);
-    const original = await (await request.get(`${db}/courses/computacao-exemplo`, { headers: owner })).json();
-    expect(original.fields.subjects.arrayValue.values).toHaveLength(24);
+    const originalAfter = await request.get(originalCourseUrl, { headers: owner });
+    expect(originalAfter.ok()).toBeTruthy();
+    expect((await originalAfter.json()).fields).toEqual(originalFields);
   } finally {
     await studentContext.close();
     await request.delete(grantUrl, { headers: owner });
