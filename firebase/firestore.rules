@@ -42,7 +42,8 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
 
-      // O plano guarda apenas ids de turmas do próprio aluno. As regras não percorrem os itens da então a existência da turma e "uma turma por disciplina" são validadas pelo app e pela API.
+      // O Firestore valida a estrutura do plano. O planejador usa o catálogo
+      // para verificar as turmas e manter uma seleção por disciplina.
       match /plans/{planId} {
         allow get, list: if isOwner(userId);
         allow create, update: if isOwner(userId)

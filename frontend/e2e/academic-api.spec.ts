@@ -29,7 +29,7 @@ test('API usa histórico persistido, separa usuários e aplica as regras do dom�
   const invalid = await request.put('/api/profile', { headers: first, data: { course: 'Ciência da Computação', period: 1.5 } });
   expect(invalid.status()).toBe(400);
   const catalog = await (await request.get('/api/curriculum', { headers: first })).json();
-  expect(catalog.subjects).toHaveLength(24);
+  expect(catalog.subjects).toHaveLength(46);
   const initial = await (await request.get('/api/academic/summary', { headers: first })).json();
   expect(initial.subjects.BCC202.state).toBe('blocked');
   const conclusion = await request.put('/api/history/BCC201', { headers: first });
@@ -37,7 +37,8 @@ test('API usa histórico persistido, separa usuários e aplica as regras do dom�
   const result = await conclusion.json();
   expect(result.completedHours).toBe(90);
   expect(result.subjects.BCC202.state).toBe('available');
-  expect(result.subjects.BCC323.state).toBe('unknown');
+  expect(result.subjects.BCC323.state).toBe('blocked');
+  expect(result.subjects.BCC502.state).toBe('unknown');
   expect(result.progress).toBeCloseTo(90 / result.totalHours * 100);
   expect((await (await request.put('/api/history/BCC201', { headers: first })).json()).completedCount).toBe(1);
   expect((await (await request.get('/api/academic/summary', { headers: second })).json()).completedCount).toBe(0);
@@ -100,7 +101,7 @@ test('coordenador agenda mudanças por semestre sem alterar o nome no histórico
 
     const url = `/api/courses/${course}/schedule`;
     const change = {
-      type: 'offering', id: 'BCC202-A', term: current.id, professor: 'Docente substituto',
+      type: 'offering', id: 'BCC202-1', term: current.id, professor: 'Docente substituto',
       times: [{ day: 'Qua', start: '09:30', end: '11:00', room: '202' }],
     };
     expect((await request.post(url, { headers: student, data: change })).status()).toBe(403);
