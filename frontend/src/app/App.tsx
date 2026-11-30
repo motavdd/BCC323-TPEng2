@@ -6,7 +6,6 @@ import { registerStudent } from "../services/authService";
 import type { RegistrationData } from "../types/registration";
 import { Access } from "../pages/Access/Access";
 import { RegisterPage } from "../pages/Register/RegisterPage";
-import { Planner } from "../pages/planner/Planner";
 import { Coordinator } from "../pages/Coordinator/Coordinator";
 import { VerifyEmail } from "../pages/VerifyEmail/VerifyEmail";
 import { academicApi } from "../services/academic";
@@ -45,7 +44,12 @@ function AcademicWorkspace({ user, onSignOut }: { user: User; onSignOut: () => P
     </main>
   );
   if (!role) return <main className="loading" role="status">Carregando permissões…</main>;
-  return role === "coordinator" ? <Coordinator onSignOut={onSignOut} /> : <Planner user={user} onSignOut={onSignOut} />;
+  if (role === "coordinator") return <Coordinator onSignOut={onSignOut} />;
+  return (
+    <Suspense fallback={<main className="loading" role="status">Carregando o planejador…</main>}>
+      <Planner user={user} onSignOut={onSignOut} />
+    </Suspense>
+  );
 }
 
 export default function App() {
@@ -91,20 +95,6 @@ export default function App() {
     }
     return <AcademicWorkspace key={user.uid} user={user} onSignOut={logout} />;
   }
-  if (user)
-    return (
-      <Suspense fallback={<main className="loading" role="status">Carregando o planejador…</main>}>
-        <Planner
-          key={user.uid}
-          user={user}
-          onSignOut={() => {
-            setScreen("login");
-            return signOut(auth);
-          }}
-        />
-      </Suspense>
-    );
-
   return screen === "register" ? (
     <RegisterPage
       onRegister={registerAccount}

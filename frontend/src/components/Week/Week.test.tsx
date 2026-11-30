@@ -8,18 +8,18 @@ const catalog = {
   illustrative: true,
   subjects: [{
     id: "BCC202", name: "Estrutura de Dados I", period: 2, hours: 90,
-    prerequisites: [], requirementsKnown: true,
+    prerequisites: [], requirementsKnown: true, archived: false,
   }],
   offerings: [],
 };
 
 it("ordena os horários e coloca cada aula na coluna correspondente, incluindo sábado", () => {
   render(<Week catalog={catalog} offerings={[{
-    id: "BCC202-A", subjectId: "BCC202", group: "A",
+    id: "BCC202-A", subjectId: "BCC202", group: "A", capacity: 30,
     times: [
-      { day: "Sáb", start: "14:40", end: "16:20" },
-      { day: "Segunda-feira", start: "09:15", end: "10:45" },
-      { day: "Sabado", start: "14:40", end: "15:30" },
+      { day: "Sáb", start: "14:40", end: "16:20", room: "" },
+      { day: "Segunda-feira", start: "09:15", end: "10:45", room: "" },
+      { day: "Sabado", start: "14:40", end: "15:30", room: "" },
     ],
   }]} />);
 
@@ -41,8 +41,8 @@ it("informa quando nenhuma turma foi selecionada", () => {
 
 it("abre e fecha os detalhes da aula e indica os campos ausentes no catálogo", () => {
   render(<Week catalog={catalog} offerings={[{
-    id: "BCC202-A", subjectId: "BCC202", group: "A",
-    times: [{ day: "Seg", start: "08:00", end: "10:00" }],
+    id: "BCC202-A", subjectId: "BCC202", group: "A", capacity: 30,
+    times: [{ day: "Seg", start: "08:00", end: "10:00", room: "" }],
   }]} />);
 
   const summary = screen.getByText("Estrutura de Dados I").closest("summary")!;

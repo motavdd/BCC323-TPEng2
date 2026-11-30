@@ -193,15 +193,15 @@ export function usePlanner(user: User) {
   async function saveCompletion(id: string, done: boolean) {
     if (busy) return;
     await perform(async () => {
-      const summary = await academicApi.setCompleted(subject.id, !done);
+      const summary = await academicApi.setCompleted(id, done);
       historyVersion.current++;
       setEvaluation(summary);
       setCompleted(summary.completed);
       setConfirmRemoval(false);
       setNotice(
-        !done
-          ? "Conclusão removida. Revise os planos afetados."
-          : "Conclusão registrada. Seu histórico foi atualizado.",
+        done
+          ? "Conclusão registrada. Seu histórico foi atualizado."
+          : "Conclusão removida. Revise os planos afetados.",
       );
       setPlanning(undefined);
       setPlanning(await academicApi.planning());

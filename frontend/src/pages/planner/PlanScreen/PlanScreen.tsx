@@ -173,49 +173,6 @@ export function PlanScreen({
         </Panel>
       </div>
       {chooser && (
-        <Panel>
-          <h2>Escolher turma</h2>
-          <p>
-            {catalog.illustrative && "Catálogo ilustrativo. "}
-            Apenas ofertas com requisitos conhecidos e cumpridos são exibidas.
-          </p>
-          {catalog.offerings
-            .filter(
-              (item) =>
-                evaluation.subjects[item.subjectId]?.state === "available" &&
-                !plan.includes(item.id),
-            )
-            .map((item) => (
-              <div className="offering" key={item.id}>
-                <div>
-                  <b>
-                    {
-                      catalog.subjects.find((s) => s.id === item.subjectId)
-                        ?.name
-                    }{" "}
-                    · Turma {item.group}
-                  </b>
-                  <p>
-                    {item.times
-                      .map((t) => `${t.day} ${t.start}–${t.end}`)
-                      .join(" · ")}
-                  </p>
-                </div>
-                <button onClick={() => addOffering(item.id)}>
-                  Usar turma {item.group}
-                </button>
-              </div>
-            ))}
-          {!catalog.offerings.some(
-            (item) =>
-              evaluation.subjects[item.subjectId]?.state === "available" &&
-              !plan.includes(item.id),
-          ) && (
-            <p>
-              Nenhuma outra oferta disponível. Consulte os requisitos na matriz.
-            </p>
-          )}
-        </Panel>
         <OfferingPicker
           catalog={catalog}
           evaluation={evaluation}
