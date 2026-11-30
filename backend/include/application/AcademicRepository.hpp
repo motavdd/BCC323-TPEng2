@@ -74,7 +74,6 @@ namespace bcc323 {
         virtual std::vector<CourseRecord> courses(const RequestContext&) = 0;
         virtual CourseRecord course(const RequestContext&, const std::string& courseId) = 0;
         virtual std::vector<std::string> completed(const RequestContext&) = 0;
-        virtual void setCompleted(const RequestContext&, const std::string& subjectId, bool completed) = 0;
         virtual std::optional<std::string> coordinatorCourse(const RequestContext&) = 0;
         virtual CourseRecord saveCatalog(const CourseRecord&) = 0;
         virtual std::map<std::string, std::string> completedNames(const RequestContext&) = 0;

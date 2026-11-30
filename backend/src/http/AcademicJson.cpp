@@ -55,9 +55,6 @@ namespace bcc323 {
         for (const auto& o : c.offerings) {
             Json item; item["id"] = o.id; item["subjectId"] = o.subjectId; item["group"] = o.group;
             item["capacity"] = o.capacity;
-            std::vector<Json> times;
-            for (const auto& t : o.times) {
-                Json time; time["day"] = t.day; time["start"] = t.start; time["end"] = t.end; time["room"] = t.room;
             item["professor"] = o.professor;
             std::vector<Json> times;
             for (const auto& t : o.times) {
@@ -141,6 +138,8 @@ namespace bcc323 {
             result.times.push_back({readText(slot["day"]), readText(slot["start"]), readText(slot["end"]), readText(slot["room"])});
         }
         return result;
+    }
+
     namespace {
         [[noreturn]] void invalidChange() {
             throw AppError(400, "invalid_change", "Dados do agendamento inválidos.");

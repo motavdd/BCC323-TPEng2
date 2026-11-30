@@ -281,7 +281,6 @@ namespace bcc323 {
             throw AppError(503, "storage_unavailable", "Banco temporariamente indisponível.");
         }
         curl_slist* rawHeaders = nullptr;
-        const bool metadata = context.token.empty();
         if (metadata) {
             rawHeaders = curl_slist_append(rawHeaders, "Metadata-Flavor: Google");
         } else {
@@ -305,7 +304,6 @@ namespace bcc323 {
         configure(CURLOPT_CONNECTTIMEOUT, 3L);
         configure(CURLOPT_TIMEOUT, 10L); 
         configure(CURLOPT_NOSIGNAL, 1L);
-        if (metadata) configure(CURLOPT_NOPROXY, "*");
         configure(CURLOPT_SSL_VERIFYPEER, 1L); 
         configure(CURLOPT_SSL_VERIFYHOST, 2L);
         if (metadata) {
@@ -387,8 +385,8 @@ namespace bcc323 {
         return documents;
     }
 
-    void FirestoreRepository::write(const RequestContext& context, const std::string& path, const Json& fields,
-                                    const std::string& timestampField, bool createOnly, const std::string& revision) {
+    std::string FirestoreRepository::write(const RequestContext& context, const std::string& path, const Json& fields,
+                                           const std::string& timestampField, bool createOnly, const std::string& revision) {
         const auto plain = crow::json::load(fields.dump());
         Json commit, write;
         write["update"]["name"] = documentName_ + "/" + path;
@@ -475,7 +473,8 @@ namespace bcc323 {
                 throw AppError(503, "catalog_writer_unconfigured", "O servidor ainda não pode gravar o catálogo.");
             }
             const auto token = request({}, "GET",
-                "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token");
+                "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token",
+                nullptr, false, true);
             const auto data = crow::json::load(token.dump());
             if (!data.has("access_token") || data["access_token"].t() != crow::json::type::String) {
                 throw AppError(503, "catalog_writer_unavailable", "Identidade de gravação indisponível.");

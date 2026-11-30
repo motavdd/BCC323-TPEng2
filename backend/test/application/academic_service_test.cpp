@@ -45,21 +45,6 @@ namespace {
         check(result.completedHours == 90,
             "Carga horaria deve considerar apenas a disciplina concluida");
 
-        void setCompleted(const RequestContext& c, const std::string& id, bool done) override {
-            auto& ids = history[c.uid]; 
-            ids.erase(std::remove(ids.begin(), ids.end(), id), ids.end()); 
-            if (done) ids.push_back(id);
-        }
-
-        std::optional<std::string> coordinatorCourse(const RequestContext& c) override {
-            return c.uid == "coordinator" ? std::optional<std::string>(catalog.id) : std::nullopt;
-        }
-
-        CourseRecord saveCatalog(const CourseRecord& value) override {
-            catalog = value;
-            return catalog;
-        }
-    };
         // 2. Consultar novamente o historico
         result = service.summary(aluno);
 
@@ -103,7 +88,7 @@ namespace {
             {"2026-1", "2026-03-01", "2026-07-15"},
             {"2026-2", "2026-08-10", "2026-12-15"},
         };
-        repository.catalog.offerings = {{"A-01", "A", "01", {{"Seg", "08:00", "10:00", "101"}}, "Docente atual"}};
+        repository.catalog.offerings = {{"A-01", "A", "01", {{"Seg", "08:00", "10:00", "101"}}, 30, "Docente atual"}};
         const RequestContext coordinator{"coordinator", ""};
         const RequestContext student{"student", ""};
         AcademicService april(repository, "2026-04-01");
@@ -114,7 +99,7 @@ namespace {
         april.saveProfile(legacy, {"Aluno", "Computação", "", 1});
 
         const ScheduledChange replacement{"2026-1", "2026-04-15", std::nullopt,
-            OfferingRecord{"A-01", "", "", {{"Qua", "09:30", "11:00", "202"}}, "Docente substituto"}};
+            OfferingRecord{"A-01", "", "", {{"Qua", "09:30", "11:00", "202"}}, 0, "Docente substituto"}};
         expectError(403, [&] { april.scheduleChange(student, "course", replacement); });
         expectError(403, [&] { april.scheduleChange(coordinator, "other-course", replacement); });
         auto past = replacement;

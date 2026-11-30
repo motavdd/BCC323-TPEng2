@@ -61,66 +61,12 @@ class ApiSmokeTest(unittest.TestCase):
             "FIRESTORE_EMULATOR_HOST": f"127.0.0.1:{storage.server_port}",
             "NO_PROXY": "127.0.0.1",
         })
-        base_url = f"http://127.0.0.1:{port}"
-        try:
-            deadline = time.monotonic() + 10
-            while True:
-                self.assertIsNone(process.poll(), "API terminou antes de aceitar conexões")
-                try:
-                    with urlopen(base_url + "/api/health", timeout=1) as response:
-                        self.assertEqual(response.status, 200)
-                        self.assertIn("application/json", response.headers["Content-Type"])
-                        self.assertEqual(response.headers["Cache-Control"], "no-store")
-                        self.assertEqual(json.load(response), {
-                            "status": "ok", "service": "bcc323-api",
-                        })
-                    break
-                except (URLError, TimeoutError):
-                    if time.monotonic() >= deadline:
-                        self.fail("API não respondeu em 10 segundos")
-                    time.sleep(0.1)
-            # O modo demo é explícito; rotas privadas rejeitam ausência de token.
-            with self.assertRaises(HTTPError) as error:
-                urlopen(base_url + "/api/curriculum", timeout=2)
-            self.assertEqual(error.exception.code, 401)
-            def encode(value):
-                return base64.urlsafe_b64encode(json.dumps(value).encode()).rstrip(b"=").decode()
-            now = int(time.time())
-            token = encode({"alg": "none", "typ": "JWT"}) + "." + encode({
-                "sub": "student-1", "aud": "demo-bcc323",
-                "iss": "https://securetoken.google.com/demo-bcc323",
-                "iat": now, "exp": now + 3600,
-                "email": "student@aluno.ufop.edu.br", "email_verified": True,
-            }) + "."
-            headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
-            with urlopen(Request(base_url + "/api/me", headers=headers), timeout=2) as response:
-                self.assertEqual(json.load(response), {"uid": "student-1"})
-            with self.assertRaises(HTTPError) as error:
-                urlopen(Request(base_url + "/api/profile", headers=headers,
-                                method="PUT", data=b'{"course":"Computacao","period":0}'), timeout=2)
-            self.assertEqual(error.exception.code, 400)
-            with self.assertRaises(HTTPError) as error:
-                urlopen(base_url + "/api/unknown", timeout=2)
-            self.assertEqual(error.exception.code, 404)
-            self.assertIn("application/json", error.exception.headers["Content-Type"])
-            self.assertEqual(error.exception.headers["Cache-Control"], "no-store")
-            self.assertEqual(json.load(error.exception), {"error": {
-                "code": "not_found", "message": "Route not found",
-            }})
-            for method in ("POST", "PUT", "PATCH", "DELETE"):
-                with self.subTest(method=method):
-                    with self.assertRaises(HTTPError) as error:
-                        urlopen(Request(base_url + "/api/health", method=method), timeout=2)
-                    self.assertEqual(error.exception.code, 405)
-                    self.assertEqual(error.exception.headers["Allow"], "GET, HEAD, OPTIONS")
-                    self.assertEqual(json.load(error.exception), {"error": {
-                        "code": "method_not_allowed", "message": "Method not allowed",
-                    }})
-            with urlopen(Request(base_url + "/api/health", method="HEAD"), timeout=2) as response:
-                self.assertEqual(response.status, 200)
-                self.assertEqual(response.read(), b"")
-        finally:
-            process.terminate()
+        cls.base_url = f"http://127.0.0.1:{port}"
+        cls.addClassCleanup(cls.stop_api, process)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                raise RuntimeError("API terminou antes de aceitar conexões")
             try:
                 with urlopen(cls.base_url + "/api/health", timeout=1):
                     return
@@ -148,6 +94,7 @@ class ApiSmokeTest(unittest.TestCase):
             "sub": "student-1", "aud": "demo-bcc323",
             "iss": "https://securetoken.google.com/demo-bcc323",
             "iat": now, "exp": now + 3600,
+            "email": "student@aluno.ufop.edu.br", "email_verified": True,
         }) + "."
         return {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
 

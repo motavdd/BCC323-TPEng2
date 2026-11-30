@@ -160,6 +160,7 @@ namespace bcc323 {
         return repository_.saveCatalog(catalog);
     }
 
+    namespace {
         AcademicSummary evaluateHistory(const CourseRecord& catalog, const CourseRecord& base,
                                         const AcademicProfile& profile, std::map<std::string, std::string> names) {
             std::vector<std::string> ids;
@@ -340,18 +341,12 @@ namespace bcc323 {
     }
 
     AcademicSummary AcademicService::setCompleted(const RequestContext& context, const std::string& subjectId, bool done) {
-        
-        const auto catalog = curriculum(context);
-        if (std::none_of(catalog.subjects.begin(), catalog.subjects.end(), [&](const auto& s) {
-            return s.id == subjectId && (!done || !s.archived);
-        })){
         const auto base = baseCurriculum(context);
         const auto catalog = resolveCourse(context, base, {});
         const auto subject = std::find_if(catalog.subjects.begin(), catalog.subjects.end(),
             [&](const auto& item) { return item.id == subjectId; });
-        if (subject == catalog.subjects.end()){
+        if (subject == catalog.subjects.end() || (done && subject->archived)) {
             throw AppError(404, "subject_not_found", "Disciplina fora da matriz do seu curso.");
-
         }
         // Valide o grafo antes de persistir; concluir não exige pré-requisito cumprido:
         // o histórico real pode conter equivalências. As demais conclusões são mantidas.
