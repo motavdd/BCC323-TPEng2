@@ -9,7 +9,7 @@ import {
 } from './progress';
 
 function subject(id: string, name: string, period: number, hours = 60): Subject {
-  return { id, name, period, hours, prerequisites: [], requirementsKnown: true };
+  return { id, name, period, hours, prerequisites: [], requirementsKnown: true, archived: false };
 }
 
 const subjects: Subject[] = [

@@ -67,6 +67,16 @@ namespace bcc323::test {
             return c.uid == "coordinator" && course == catalog.id;
         }
 
+        std::optional<std::string> coordinatorCourse(const RequestContext& c) override {
+            if (coordinates(c, catalog.id)) return catalog.id;
+            return std::nullopt;
+        }
+
+        CourseRecord saveCatalog(const CourseRecord& value) override {
+            catalog = value;
+            return catalog;
+        }
+
         std::vector<AcademicTerm> academicTerms(const RequestContext&) override { return terms; }
         AcademicSchedule schedule(const RequestContext&, const std::string&) override { return changes; }
         void saveSchedule(const RequestContext&, const std::string&, const AcademicSchedule& value) override {

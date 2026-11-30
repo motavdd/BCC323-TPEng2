@@ -25,6 +25,11 @@ export function OfferingPicker({ catalog, evaluation, plan, busy, addOffering }:
         Buscar disciplina para a grade
         <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
       </label>
+      {!catalog.offerings.some((item) =>
+        evaluation.subjects[item.subjectId]?.state === "available" && !plan.includes(item.id),
+      ) && (
+        <p>Nenhuma outra oferta disponível. Consulte os requisitos na matriz.</p>
+      )}
       {subjects.length === 0 && <p>Nenhuma disciplina encontrada.</p>}
       {subjects.map((subject) => {
         const status = evaluation.subjects[subject.id];

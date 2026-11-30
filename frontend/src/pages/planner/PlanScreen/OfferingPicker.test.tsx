@@ -10,15 +10,15 @@ it("exibe o pré-requisito informado pela API e permite escolher a turma quando 
     illustrative: true,
     subjects: [{
       id: "BCC202", name: "Estrutura de Dados I", period: 2, hours: 90,
-      prerequisites: ["BCC201"], requirementsKnown: true,
+      prerequisites: ["BCC201"], requirementsKnown: true, archived: false,
     }],
     offerings: [{
-      id: "BCC202-A", subjectId: "BCC202", group: "A",
-      times: [{ day: "Seg", start: "08:00", end: "10:00" }],
+      id: "BCC202-A", subjectId: "BCC202", group: "A", capacity: 30,
+      times: [{ day: "Seg", start: "08:00", end: "10:00", room: "Sala 101" }],
     }],
   };
   const evaluation: Evaluation = {
-    courseId: catalog.id, illustrative: true, completed: [], unmappedCompleted: [], completedNames: {},
+    courseId: catalog.id, illustrative: true, completed: [], unmappedCompleted: [],
     completedHours: 0, totalHours: 90, completedCount: 0, availableCount: 0,
     progress: 0, subjects: { BCC202: { state: "blocked", missing: ["BCC201"] } },
   };
