@@ -12,12 +12,26 @@ test('conclusão atualiza histórico, libera planejamento e persiste após recar
   await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
   await verifyRegisteredEmail(page, email);
   await expect(page.getByRole('heading', { name: 'Seu progresso começa na matriz' })).toBeVisible();
-  await page.getByRole('button', { name: 'Abrir matriz interativa' }).click();
-  await page.getByRole('button', { name: /BCC201 Introdução/ }).click();
-  await page.getByRole('button', { name: 'Marcar como concluída' }).click();
-  await expect(page.getByRole('heading', { name: '✓ Concluída' })).toBeVisible();
   await page.getByRole('link', { name: 'Histórico', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Buscar disciplina' }).fill('BCC201');
+  await page.getByRole('checkbox', { name: /BCC201/ }).click();
   await expect(page.getByRole('heading', { name: '90 horas concluídas' })).toBeVisible();
+  await page.reload();
+  const conclusion = page.getByRole('checkbox', { name: /BCC201/ });
+  await expect(conclusion).toBeChecked();
+  await conclusion.click();
+  await expect(page.getByRole('heading', { name: '0 horas concluídas' })).toBeVisible();
+  await page.reload();
+  await expect(conclusion).toBeVisible();
+  await expect(conclusion).not.toBeChecked();
+  await conclusion.click();
+  await expect(conclusion).toBeChecked();
+  await page.getByRole('link', { name: 'Visão geral', exact: true }).click();
+  await expect(page.getByRole('progressbar', { name: 'Progresso no curso' }))
+    .toHaveAttribute('aria-valuetext', /, 90 de \d+ horas$/);
+  await page.getByRole('button', { name: /^Concluídas/ }).click();
+  await expect(page.getByRole('list', { name: 'Disciplinas: Concluídas' })
+    .getByText('Introdução à Programação')).toBeVisible();
   await page.getByRole('link', { name: 'Planejar semestre', exact: true }).click();
   await page.getByRole('button', { name: 'Adicionar disciplina' }).click();
   await page.getByRole('button', { name: 'Usar turma A' }).click();

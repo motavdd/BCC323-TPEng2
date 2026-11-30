@@ -45,6 +45,15 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['completedAt'])
           && request.resource.data.completedAt is timestamp;
         allow delete: if verifiedOwner(userId);
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['completedAt', 'subjectName'])
+          && request.resource.data.completedAt is timestamp
+          && (!('subjectName' in request.resource.data)
+              || (request.resource.data.subjectName is string
+                  && request.resource.data.subjectName.size() > 0
+                  && request.resource.data.subjectName.size() <= 100));
+        allow delete: if isOwner(userId);
       }
 
       match /plans/{planId} {
@@ -64,9 +73,19 @@ service cloud.firestore {
 
     // O catálogo pode ser consultado na criação do próprio perfil.
     // Escritas passam pela autorização e validação da API.
+    match /academicCalendar/terms {
+      allow get: if request.auth != null;
+    }
+
     match /courses/{courseId} {
       allow get, list: if institutionalAccount();
       allow write: if false;
+
+      match /coordinators/{uid} {
+        allow get: if isOwner(uid);
+      }
+
+      // Scheduled revisions are available only to the backend service identity.
     }
 
     match /coordinators/{userId} {

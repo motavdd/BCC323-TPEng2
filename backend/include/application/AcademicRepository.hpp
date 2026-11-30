@@ -33,6 +33,7 @@ namespace bcc323 {
         std::string id, subjectId, group;
         std::vector<ClassTimeRecord> times;
         int capacity = 0;
+        std::string professor{};
     };
 
     struct CourseRecord {
@@ -43,6 +44,16 @@ namespace bcc323 {
         std::string revision;
     };
 
+    struct AcademicTerm { std::string id, start, end; };
+    struct ScheduledChange {
+        std::string term, effectiveDate;
+        std::optional<SubjectRecord> subject;
+        std::optional<OfferingRecord> offering;
+    };
+    struct AcademicSchedule {
+        std::string revision;
+        std::vector<ScheduledChange> changes;
+    };
     struct SubjectEvaluation { std::string state; std::vector<std::string> missing; };
     
     struct AcademicSummary {
@@ -51,6 +62,7 @@ namespace bcc323 {
         int completedHours = 0, completedCount = 0, availableCount = 0, totalHours = 0;
         double progress = 0;
         std::vector<std::string> completed, unmappedCompleted;
+        std::map<std::string, std::string> completedNames;
         std::map<std::string, SubjectEvaluation> subjects;
     };
 
@@ -65,5 +77,11 @@ namespace bcc323 {
         virtual void setCompleted(const RequestContext&, const std::string& subjectId, bool completed) = 0;
         virtual std::optional<std::string> coordinatorCourse(const RequestContext&) = 0;
         virtual CourseRecord saveCatalog(const CourseRecord&) = 0;
+        virtual std::map<std::string, std::string> completedNames(const RequestContext&) = 0;
+        virtual void setCompleted(const RequestContext&, const std::string&, bool, const std::string&) = 0;
+        virtual bool coordinates(const RequestContext&, const std::string&) = 0;
+        virtual std::vector<AcademicTerm> academicTerms(const RequestContext&) = 0;
+        virtual AcademicSchedule schedule(const RequestContext&, const std::string&) = 0;
+        virtual void saveSchedule(const RequestContext&, const std::string&, const AcademicSchedule&) = 0;
     };
 }

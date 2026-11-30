@@ -1,5 +1,5 @@
 import "./App.css";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { auth } from "../services/firebase";
 import { registerStudent } from "../services/authService";
@@ -12,6 +12,11 @@ import { VerifyEmail } from "../pages/VerifyEmail/VerifyEmail";
 import { academicApi } from "../services/academic";
 import { isInstitutionalEmail } from "../utils/registrationValidation";
 import { message } from "../utils/errors";
+
+const Planner = lazy(async () => {
+  const { Planner } = await import("../pages/planner/Planner");
+  return { default: Planner };
+});
 
 /** Tela exibida para quem ainda não entrou. */
 type PublicScreen = "login" | "register";
@@ -86,6 +91,19 @@ export default function App() {
     }
     return <AcademicWorkspace key={user.uid} user={user} onSignOut={logout} />;
   }
+  if (user)
+    return (
+      <Suspense fallback={<main className="loading" role="status">Carregando o planejador…</main>}>
+        <Planner
+          key={user.uid}
+          user={user}
+          onSignOut={() => {
+            setScreen("login");
+            return signOut(auth);
+          }}
+        />
+      </Suspense>
+    );
 
   return screen === "register" ? (
     <RegisterPage
