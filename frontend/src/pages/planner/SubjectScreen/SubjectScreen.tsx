@@ -1,6 +1,7 @@
 import type { Curriculum, Evaluation, Subject } from "../../../services/api";
 import { Panel } from "../../../components/Panel/Panel";
 import { labels } from "../constants";
+import { completionBlock } from "../../../utils/history";
 
 type Props = {
   subject: Subject;
@@ -27,6 +28,7 @@ export function SubjectScreen({
   go,
   setChooser,
 }: Props) {
+  const blocked = completionBlock(subject, { [subject.id]: state }, catalog, completed);
   return (
     <>
       {confirmRemoval ? (
@@ -102,8 +104,9 @@ export function SubjectScreen({
               Ao registrar a conclusão, o histórico e o total de horas serão
               atualizados.
             </p>
+            {blocked && <p className="muted">{blocked}</p>}
             <div className="actions">
-              <button disabled={busy || state.state === "archived"} onClick={() => void toggleCompleted()}>
+              <button disabled={busy || state.state === "archived" || !!blocked} onClick={() => void toggleCompleted()}>
                 {state.state === "completed"
                   ? "Remover conclusão"
                   : "Marcar como concluída"}
