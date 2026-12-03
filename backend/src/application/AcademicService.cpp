@@ -220,6 +220,20 @@ namespace bcc323 {
             return result;
         }
     }
+    namespace {
+        // mensagens de erro.
+        std::string describeSubjects(const CourseRecord& catalog, const std::vector<std::string>& ids) {
+            std::string text;
+            for (const auto& id : ids) {
+                const auto found = std::find_if(catalog.subjects.begin(), catalog.subjects.end(),
+                    [&](const auto& item) { return item.id == id; });
+                if (!text.empty()) text += ", ";
+                text += found == catalog.subjects.end() ? id : found->name + " (" + id + ")";
+            }
+            return text;
+        }
+    }
+
     std::optional<AcademicProfile> AcademicService::profile(const RequestContext& context) { 
         return repository_.profile(context); 
     }
@@ -407,13 +421,28 @@ namespace bcc323 {
         if (subject == catalog.subjects.end() || (done && subject->archived)) {
             throw AppError(404, "subject_not_found", "Disciplina fora da matriz do seu curso.");
         }
-        // Valide o grafo antes de persistir; concluir não exige pré-requisito cumprido:
-        // o histórico real pode conter equivalências. As demais conclusões são mantidas.
         const auto p = repository_.profile(context);
         if (!p){
             throw AppError(409, "profile_required", "Complete seu perfil acadêmico.");
         } 
         auto history = repository_.completedNames(context);
+        if (done && !history.count(subjectId)) {
+            // Só se conclui uma disciplina quando os pré-requisitos ta como concluídos
+            // e quando a carga horária mínima foi atingida. 
+            //Repetir a marcação de uma disciplina que já consta como concluída continua permitido
+            const auto current = evaluateHistory(catalog, base, *p, history);
+            const auto& pending = current.subjects.at(subjectId).missing;
+            if (!pending.empty()) {
+                throw AppError(409, "prerequisites_missing",
+                               "Conclua antes os pré-requisitos: " + describeSubjects(catalog, pending) + ".");
+            }
+            if (current.completedHours < subject->minimumHours) {
+                throw AppError(409, "minimum_hours_missing",
+                               "Esta disciplina exige pelo menos " + std::to_string(subject->minimumHours) +
+                               " h concluídas; seu histórico tem " + std::to_string(current.completedHours) + " h.");
+            }
+        }
+        // Validar o grafo antes de persistir. As demais conclusões são mantidas ao desmarcar.
         if (done) {
             history.try_emplace(subjectId, subject->name);
         } else {
