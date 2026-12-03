@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Curriculum, Evaluation } from "../../../services/api";
 import { Panel } from "../../../components/Panel/Panel";
 import { periodLabel, subjectKind } from "../constants";
+import { completionBlock } from "../../../utils/history";
 import "./HistoryScreen.css";
 
 type Props = {
@@ -31,6 +32,7 @@ export function HistoryScreen({ catalog, evaluation, busy, save }: Props) {
           <h2>{evaluation.completedHours} horas concluídas</h2>
         </div>
         <p>Marque os componentes que você concluiu. Cada alteração é salva automaticamente.</p>
+        <p className="muted">Só é possível concluir uma disciplina depois de concluir seus pré-requisitos.</p>
       </Panel>
       <div className="history-toolbar">
         <label>Buscar disciplina
@@ -53,16 +55,20 @@ export function HistoryScreen({ catalog, evaluation, busy, save }: Props) {
           <Panel key={period}>
             <h2>{periodLabel(period)} <small>{items.filter(({ id }) => completed.has(id)).length}/{items.length}</small></h2>
             <ul className="history-subjects">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <label>
-                    <input type="checkbox" checked={completed.has(item.id)} disabled={busy}
-                      onChange={(event) => void save(item.id, event.target.checked)} />
-                    <span className="history-name"><strong>{item.id}</strong> · {historicalName(item.id) || item.name}</span>
-                    <small>{item.hours} h · {item.archived ? "Arquivada" : subjectKind[item.kind ?? "required"]}</small>
-                  </label>
-                </li>
-              ))}
+              {items.map((item) => {
+                const blocked = completionBlock(item, evaluation.subjects, catalog, evaluation.completed);
+                return (
+                  <li key={item.id}>
+                    <label>
+                      <input type="checkbox" checked={completed.has(item.id)} disabled={busy || !!blocked}
+                        onChange={(event) => void save(item.id, event.target.checked)} />
+                      <span className="history-name"><strong>{item.id}</strong> · {historicalName(item.id) || item.name}</span>
+                      <small>{item.hours} h · {item.archived ? "Arquivada" : subjectKind[item.kind ?? "required"]}</small>
+                    </label>
+                    {blocked && <p className="history-hint muted">{blocked}</p>}
+                  </li>
+                );
+              })}
             </ul>
           </Panel>
         );
