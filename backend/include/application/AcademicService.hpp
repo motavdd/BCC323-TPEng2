@@ -20,6 +20,8 @@ namespace bcc323 {
         ScheduledChange scheduleChange(const RequestContext&, const std::string&, ScheduledChange);
         AcademicSummary summary(const RequestContext& context);
         AcademicSummary setCompleted(const RequestContext& context, const std::string& subjectId, bool completed);
+        // Marca ou desmarca uma disciplina como "em andamento" no histórico do aluno.
+        AcademicSummary setInProgress(const RequestContext& context, const std::string& subjectId, bool active);
         std::optional<std::string> coordinatorCourse(const RequestContext&);
         CourseRecord coordinatorCatalog(const RequestContext&);
         CourseRecord publishCurriculum(const RequestContext&, const std::string& revision,
@@ -29,7 +31,8 @@ namespace bcc323 {
         CourseRecord changeOffering(const RequestContext&, const std::string& revision,
                                     const std::string& id, const std::optional<OfferingRecord>&);
         // Ponto puro, usado também nos testes: mesmas classes do domínio, sem Firebase.
-        static AcademicSummary evaluate(const CourseRecord&, const AcademicProfile&, const std::vector<std::string>&);
+        static AcademicSummary evaluate(const CourseRecord&, const AcademicProfile&, const std::vector<std::string>&,
+                                        const std::vector<std::string>& inProgress = {});
 
         // Turmas e conflitos de horários
         static bool verificarConflitoHorarios(const HorarioAula& h1, const HorarioAula& h2);

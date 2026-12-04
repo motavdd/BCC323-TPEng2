@@ -206,7 +206,8 @@ namespace bcc323 {
 
     namespace {
         AcademicSummary evaluateHistory(const CourseRecord& catalog, const CourseRecord& base,
-                                        const AcademicProfile& profile, std::map<std::string, std::string> names) {
+                                        const AcademicProfile& profile, std::map<std::string, std::string> names,
+                                        const std::vector<std::string>& inProgress = {}) {
             std::vector<std::string> ids;
             for (auto& [id, name] : names) {
                 ids.push_back(id);
@@ -215,7 +216,7 @@ namespace bcc323 {
                     [&](const auto& item) { return item.id == id; });
                 name = original == base.subjects.end() ? "Disciplina sem nome registrado" : original->name;
             }
-            auto result = AcademicService::evaluate(catalog, profile, ids);
+            auto result = AcademicService::evaluate(catalog, profile, ids, inProgress);
             result.completedNames = std::move(names);
             return result;
         }
@@ -298,7 +299,9 @@ namespace bcc323 {
         return resolveCourse(context, baseCurriculum(context), {});
     }
 
-    AcademicSummary AcademicService::evaluate(const CourseRecord& catalog, const AcademicProfile& profile, const std::vector<std::string>& completed) {
+    AcademicSummary AcademicService::evaluate(const CourseRecord& catalog, const AcademicProfile& profile,
+                                              const std::vector<std::string>& completed,
+                                              const std::vector<std::string>& inProgress) {
         
         if (catalog.subjects.size() > 500){
             throw AppError(503, "invalid_curriculum", "A matriz cadastrada precisa de revisão.");
@@ -352,6 +355,15 @@ namespace bcc323 {
             } 
         }
 
+        // Em andamento: só disciplinas da matriz, ativas e ainda não concluídas.
+        // Registros que saíram da matriz são ignorados, sem apagar o que está salvo.
+        for (const auto& id : std::set<std::string>(inProgress.begin(), inProgress.end())) {
+            const auto item = std::find_if(catalog.subjects.begin(), catalog.subjects.end(),
+                [&](const auto& subject) { return subject.id == id; });
+            if (item != catalog.subjects.end() && !item->archived) student.marcarEmAndamento(subjects.at(id));
+        }
+        for (const auto* d : student.getEmAndamento()) result.inProgress.push_back(d->getCodigo());
+
         result.totalHours = course.getCargaTotal();
         result.progress = student.getProgresso();
         result.completedCount = static_cast<int>(student.getConcluidas().size());
@@ -373,9 +385,10 @@ namespace bcc323 {
             }
 
             // Requisito desconhecido não equivale à ausência de pré-requisito.
-            if (state.state != "completed" && item.archived) {
+            const bool registered = state.state == "completed" || state.state == "in_progress";
+            if (!registered && item.archived) {
                 state.state = "archived";
-            } else if (state.state != "completed" && !item.requirementsKnown){
+            } else if (!registered && !item.requirementsKnown){
                 state.state = "unknown";
             } 
             for (auto* pre : d->getPreRequisitos()){
@@ -401,7 +414,7 @@ namespace bcc323 {
         if (!p){
             throw AppError(409, "profile_required", "Complete seu perfil acadêmico.");
         } 
-        return evaluateHistory(catalog, base, *p, repository_.completedNames(context));
+        return evaluateHistory(catalog, base, *p, repository_.completedNames(context), repository_.inProgress(context));
     }
 
     std::pair<CourseRecord, AcademicSummary> AcademicService::planning(const RequestContext& context) {
@@ -409,7 +422,8 @@ namespace bcc323 {
         auto catalog = resolveCourse(context, base, "next");
         const auto profile = repository_.profile(context);
         if (!profile) throw AppError(409, "profile_required", "Complete seu perfil acadêmico para continuar.");
-        auto summary = evaluateHistory(catalog, base, *profile, repository_.completedNames(context));
+        auto summary = evaluateHistory(catalog, base, *profile, repository_.completedNames(context),
+                                       repository_.inProgress(context));
         return {std::move(catalog), std::move(summary)};
     }
 
@@ -426,20 +440,22 @@ namespace bcc323 {
             throw AppError(409, "profile_required", "Complete seu perfil acadêmico.");
         } 
         auto history = repository_.completedNames(context);
+        auto current = repository_.inProgress(context);
+        const bool wasInProgress = std::find(current.begin(), current.end(), subjectId) != current.end();
         if (done && !history.count(subjectId)) {
             // Só se conclui uma disciplina quando os pré-requisitos ta como concluídos
             // e quando a carga horária mínima foi atingida. 
             //Repetir a marcação de uma disciplina que já consta como concluída continua permitido
-            const auto current = evaluateHistory(catalog, base, *p, history);
-            const auto& pending = current.subjects.at(subjectId).missing;
+            const auto before = evaluateHistory(catalog, base, *p, history);
+            const auto& pending = before.subjects.at(subjectId).missing;
             if (!pending.empty()) {
                 throw AppError(409, "prerequisites_missing",
                                "Conclua antes os pré-requisitos: " + describeSubjects(catalog, pending) + ".");
             }
-            if (current.completedHours < subject->minimumHours) {
+            if (before.completedHours < subject->minimumHours) {
                 throw AppError(409, "minimum_hours_missing",
                                "Esta disciplina exige pelo menos " + std::to_string(subject->minimumHours) +
-                               " h concluídas; seu histórico tem " + std::to_string(current.completedHours) + " h.");
+                               " h concluídas; seu histórico tem " + std::to_string(before.completedHours) + " h.");
             }
         }
         // Validar o grafo antes de persistir. As demais conclusões são mantidas ao desmarcar.
@@ -448,8 +464,54 @@ namespace bcc323 {
         } else {
             history.erase(subjectId);
         }
-        auto result = evaluateHistory(catalog, base, *p, std::move(history));
+        // Concluir encerra o "em andamento" da mesma disciplina.
+        if (done && wasInProgress) current.erase(std::remove(current.begin(), current.end(), subjectId), current.end());
+        auto result = evaluateHistory(catalog, base, *p, std::move(history), current);
         repository_.setCompleted(context, subjectId, done, subject->name);
+        if (done && wasInProgress) repository_.setInProgress(context, subjectId, false, subject->name);
+        return result;
+    }
+
+    AcademicSummary AcademicService::setInProgress(const RequestContext& context, const std::string& subjectId, bool active) {
+        const auto base = baseCurriculum(context);
+        const auto catalog = resolveCourse(context, base, {});
+        const auto subject = std::find_if(catalog.subjects.begin(), catalog.subjects.end(),
+            [&](const auto& item) { return item.id == subjectId; });
+        if (subject == catalog.subjects.end() || (active && subject->archived)) {
+            throw AppError(404, "subject_not_found", "Disciplina fora da matriz do seu curso.");
+        }
+        const auto p = repository_.profile(context);
+        if (!p) {
+            throw AppError(409, "profile_required", "Complete seu perfil acadêmico.");
+        }
+        const auto history = repository_.completedNames(context);
+        auto current = repository_.inProgress(context);
+        const bool registered = std::find(current.begin(), current.end(), subjectId) != current.end();
+
+        if (active && !registered) {
+            if (history.count(subjectId)) {
+                throw AppError(409, "already_completed", "Esta disciplina já consta como concluída no seu histórico.");
+            }
+            // Mesmas regras da conclusão: só se cursa uma disciplina com os pré-requisitos
+            // concluídos e com a carga horária mínima atingida.
+            const auto before = evaluateHistory(catalog, base, *p, history, current);
+            const auto& pending = before.subjects.at(subjectId).missing;
+            if (!pending.empty()) {
+                throw AppError(409, "prerequisites_missing",
+                               "Conclua antes os pré-requisitos: " + describeSubjects(catalog, pending) + ".");
+            }
+            if (before.completedHours < subject->minimumHours) {
+                throw AppError(409, "minimum_hours_missing",
+                               "Esta disciplina exige pelo menos " + std::to_string(subject->minimumHours) +
+                               " h concluídas; seu histórico tem " + std::to_string(before.completedHours) + " h.");
+            }
+            current.push_back(subjectId);
+        } else if (!active) {
+            current.erase(std::remove(current.begin(), current.end(), subjectId), current.end());
+        }
+        // Avalie antes de gravar: uma matriz inválida não deixa registro parcial.
+        auto result = evaluateHistory(catalog, base, *p, history, current);
+        repository_.setInProgress(context, subjectId, active, subject->name);
         return result;
     }
     bool AcademicService::verificarConflitoHorarios(const HorarioAula& h1, const HorarioAula& h2) {

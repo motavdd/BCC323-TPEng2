@@ -72,6 +72,19 @@ describe('Regras Firestore', () => {
     await assertFails(setDoc(ref, { subjectName: 'Nome novo', completedAt: serverTimestamp() }));
     await assertFails(setDoc(ref, { completedAt: serverTimestamp() }));
   });
+  it('registra disciplinas em andamento apenas para o dono, sem edição', async () => {
+    const db = env.authenticatedContext('aluno-1', institutional).firestore();
+    const other = env.authenticatedContext('aluno-2', institutional).firestore();
+    const ref = doc(db, 'users/aluno-1/inProgressCourses/BCC201');
+    await assertFails(setDoc(ref, { startedAt: serverTimestamp() }));
+    await assertFails(setDoc(ref, { subjectName: 'Programação', startedAt: serverTimestamp(), grade: 10 }));
+    await assertSucceeds(setDoc(ref, { subjectName: 'Programação', startedAt: serverTimestamp() }));
+    await assertFails(setDoc(ref, { subjectName: 'Outro nome', startedAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(ref));
+    await assertFails(getDoc(doc(other, 'users/aluno-1/inProgressCourses/BCC201')));
+    await assertFails(deleteDoc(doc(other, 'users/aluno-1/inProgressCourses/BCC201')));
+    await assertSucceeds(deleteDoc(ref));
+  });
   it('salva e recupera o plano apenas para o dono', async () => {
     const db = env.authenticatedContext('aluno-1', institutional).firestore();
     const ref = doc(db, 'users/aluno-1/plans/next');

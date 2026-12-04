@@ -22,6 +22,7 @@
 }
 .matrix-legend .completed, .completed .subject-state { color: #166534; background: #dcfce7; }
 .matrix-legend .available, .available .subject-state { color: #4c2040; background: #f8eaf3; }
+.matrix-legend .in_progress, .in_progress .subject-state { color: #1e40af; background: #dbeafe; }
 .matrix-legend .blocked, .blocked .subject-state { color: #854d0e; background: #fef3c7; }
 .matrix-section { margin: .85rem 0 1.5rem; }
 .matrix-section h2 { font-size: 1.1rem; margin: 0 0 .75rem; }

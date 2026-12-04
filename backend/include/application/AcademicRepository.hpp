@@ -67,6 +67,8 @@ namespace bcc323 {
         int completedHours = 0, completedCount = 0, availableCount = 0, totalHours = 0;
         double progress = 0;
         std::vector<std::string> completed, unmappedCompleted;
+        // Disciplinas que o aluno informou estar cursando no período atual (#105).
+        std::vector<std::string> inProgress;
         std::map<std::string, std::string> completedNames;
         std::map<std::string, SubjectEvaluation> subjects;
     };
@@ -83,6 +85,8 @@ namespace bcc323 {
         virtual CourseRecord saveCatalog(const CourseRecord&) = 0;
         virtual std::map<std::string, std::string> completedNames(const RequestContext&) = 0;
         virtual void setCompleted(const RequestContext&, const std::string&, bool, const std::string&) = 0;
+        virtual std::vector<std::string> inProgress(const RequestContext&) = 0;
+        virtual void setInProgress(const RequestContext&, const std::string&, bool, const std::string&) = 0;
         virtual bool coordinates(const RequestContext&, const std::string&) = 0;
         virtual std::vector<AcademicTerm> academicTerms(const RequestContext&) = 0;
         virtual AcademicSchedule schedule(const RequestContext&, const std::string&) = 0;

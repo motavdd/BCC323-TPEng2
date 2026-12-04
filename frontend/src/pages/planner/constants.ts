@@ -11,7 +11,7 @@ export const labels = {
   available: "○ Requisitos atendidos",
   blocked: "! Requisitos pendentes",
   unknown: "? Requisitos em revisão",
-  in_progress: "Em andamento",
+  in_progress: "◐ Em andamento",
   archived: "Disciplina arquivada",
 };
 export const links = [

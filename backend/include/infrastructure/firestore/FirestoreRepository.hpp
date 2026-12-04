@@ -33,6 +33,8 @@ namespace bcc323 {
         CourseRecord saveCatalog(const CourseRecord&) override;
         std::map<std::string, std::string> completedNames(const RequestContext&) override;
         void setCompleted(const RequestContext&, const std::string&, bool, const std::string&) override;
+        std::vector<std::string> inProgress(const RequestContext&) override;
+        void setInProgress(const RequestContext&, const std::string&, bool, const std::string&) override;
         bool coordinates(const RequestContext&, const std::string&) override;
         std::vector<AcademicTerm> academicTerms(const RequestContext&) override;
         AcademicSchedule schedule(const RequestContext&, const std::string&) override;

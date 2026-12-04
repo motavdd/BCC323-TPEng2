@@ -75,6 +75,7 @@ namespace bcc323 {
         out["completedHours"] = s.completedHours; out["totalHours"] = s.totalHours;
         out["completedCount"] = s.completedCount; out["availableCount"] = s.availableCount;
         out["progress"] = s.progress; out["completed"] = s.completed; out["unmappedCompleted"] = s.unmappedCompleted;
+        out["inProgress"] = s.inProgress;
         out["completedNames"] = Json::object{};
         for (const auto& [id, name] : s.completedNames) out["completedNames"][id] = name;
         out["subjects"] = Json::object{};

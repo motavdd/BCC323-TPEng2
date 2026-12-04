@@ -572,6 +572,34 @@ namespace bcc323 {
         }
     }
 
+    // Disciplinas em andamento ficam em users/{uid}/inProgressCourses/{id}, separadas das concluídas.
+    std::vector<std::string> FirestoreRepository::inProgress(const RequestContext& context) {
+        std::vector<std::string> result;
+        for (const auto& d : list(context, "users/" + segment(context.uid) + "/inProgressCourses")) {
+            const std::string name = crow::json::load(d.dump())["name"].s();
+            result.push_back(name.substr(name.find_last_of('/') + 1));
+        }
+        return result;
+    }
+
+    void FirestoreRepository::setInProgress(const RequestContext& context, const std::string& id, bool active,
+                                            const std::string& subjectName) {
+        const auto path = "users/" + segment(context.uid) + "/inProgressCourses/" + segment(id);
+        if (active) {
+            Json fields;
+            fields["subjectName"] = subjectName;
+            try {
+                write(context, path, fields, "startedAt", true);
+            } catch (const AppError& error) {
+                // Repetir a marcação é idempotente: o documento já existente é mantido.
+                if (error.code != "write_conflict"
+                    || request(context, "GET", documents_ + "/" + path, nullptr, true).dump() == "null") throw;
+            }
+        } else {
+            request(context, "DELETE", documents_ + "/" + path, nullptr, true);
+        }
+    }
+
     bool FirestoreRepository::coordinates(const RequestContext& context, const std::string& course) {
         const auto path = "/courses/" + segment(course) + "/coordinators/" + segment(context.uid);
         const auto document = request(context, "GET", documents_ + path, nullptr, true);

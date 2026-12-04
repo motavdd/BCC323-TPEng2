@@ -61,6 +61,19 @@ service cloud.firestore {
         allow delete: if verifiedOwner(userId);
       }
 
+      // Disciplinas que o aluno está cursando (#105). Só criar e apagar; sem edição.
+      match /inProgressCourses/{courseId} {
+        allow get, list: if verifiedOwner(userId);
+        allow create: if verifiedOwner(userId)
+          && request.resource.data.keys().hasOnly(['startedAt', 'subjectName'])
+          && request.resource.data.startedAt is timestamp
+          && request.resource.data.subjectName is string
+          && request.resource.data.subjectName.size() > 0
+          && request.resource.data.subjectName.size() <= 160;
+        allow update: if false;
+        allow delete: if verifiedOwner(userId);
+      }
+
       // O Firestore valida a estrutura do plano. O planejador usa o catálogo
       // para verificar as turmas e manter uma seleção por disciplina.
       match /plans/{planId} {
