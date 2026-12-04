@@ -47,6 +47,50 @@ namespace bcc323 {
         return repository_.course(context, *id);
     }
 
+    CourseRecord AcademicService::publishCurriculum(const RequestContext& context, const std::string& revision,
+                                                    const std::vector<SubjectRecord>& subjects) {
+        auto catalog = coordinatorCatalog(context);
+        requireRevision(catalog, revision);
+        if (subjects.empty() || subjects.size() > 500) {
+            throw AppError(400, "catalog_limit", "Envie entre 1 e 500 componentes curriculares.");
+        }
+
+        std::set<std::string> active;
+        for (const auto& subject : subjects) {
+            if (!validId(subject.id) || !validLabel(subject.name, 160) || !active.insert(subject.id).second) {
+                throw AppError(400, "invalid_subject", "Confira o código e o nome de " + subject.id + ".");
+            }
+        }
+        for (const auto& subject : subjects) {
+            std::set<std::string> distinct;
+            for (const auto& prerequisite : subject.prerequisites) {
+                if (!active.count(prerequisite) || prerequisite == subject.id || !distinct.insert(prerequisite).second) {
+                    throw AppError(400, "invalid_prerequisites", "Confira o pré-requisito " + prerequisite + " de " + subject.id + ".");
+                }
+            }
+        }
+
+        auto previous = std::move(catalog.subjects);
+        catalog.subjects = subjects;
+        for (auto& subject : previous) {
+            if (active.count(subject.id)) continue;
+            subject.archived = true;
+            catalog.subjects.push_back(std::move(subject));
+        }
+        if (catalog.subjects.size() > 500) {
+            throw AppError(409, "catalog_limit", "A matriz atingiu o limite de componentes, incluindo os arquivados.");
+        }
+        catalog.offerings.erase(std::remove_if(catalog.offerings.begin(), catalog.offerings.end(),
+            [&](const auto& offering) { return !active.count(offering.subjectId); }), catalog.offerings.end());
+        catalog.illustrative = false;
+        try {
+            evaluate(catalog, {}, {});
+        } catch (const AppError&) {
+            throw AppError(400, "invalid_prerequisites", "Revise os pré-requisitos. A matriz não pode ter ciclos.");
+        }
+        return repository_.saveCatalog(catalog);
+    }
+
     CourseRecord AcademicService::changeSubject(const RequestContext& context, const std::string& revision,
                                                 const std::string& id, const std::optional<SubjectRecord>& value) {
         auto catalog = coordinatorCatalog(context);
@@ -61,7 +105,7 @@ namespace bcc323 {
                 throw AppError(409, "archived_subject", "O código pertence a uma disciplina arquivada.");
             }
             if (!validLabel(value->name, 160) || value->hours < 1 || value->hours > 10000
-                || value->period < 1 || value->period > 20) {
+                || value->period < 0 || value->period > 20) {
                 throw AppError(400, "invalid_subject", "Informe nome, carga horária e período válidos.");
             }
             std::set<std::string> prerequisites;
@@ -176,6 +220,20 @@ namespace bcc323 {
             return result;
         }
     }
+    namespace {
+        // mensagens de erro.
+        std::string describeSubjects(const CourseRecord& catalog, const std::vector<std::string>& ids) {
+            std::string text;
+            for (const auto& id : ids) {
+                const auto found = std::find_if(catalog.subjects.begin(), catalog.subjects.end(),
+                    [&](const auto& item) { return item.id == id; });
+                if (!text.empty()) text += ", ";
+                text += found == catalog.subjects.end() ? id : found->name + " (" + id + ")";
+            }
+            return text;
+        }
+    }
+
     std::optional<AcademicProfile> AcademicService::profile(const RequestContext& context) { 
         return repository_.profile(context); 
     }
@@ -187,6 +245,16 @@ namespace bcc323 {
         if (value.course.empty() || value.course.size() > 100 || value.displayName.size() > 100 || value.period < 1 || value.period > 20){
             throw AppError(400, "invalid_profile", "Informe curso e período entre 1 e 20.");
 
+        }
+
+        static const std::regex enrollmentPattern("[0-9]{1,20}");
+        static const std::regex termPattern("[1-9][0-9]{3}-[12]");
+        if (value.enrollmentNumber && !value.enrollmentNumber->empty()
+            && !std::regex_match(*value.enrollmentNumber, enrollmentPattern)) {
+            throw AppError(400, "invalid_enrollment_number", "Informe até 20 dígitos para a matrícula.");
+        }
+        if (value.entryTerm && !value.entryTerm->empty() && !std::regex_match(*value.entryTerm, termPattern)) {
+            throw AppError(400, "invalid_entry_term", "Informe o semestre de ingresso no formato AAAA-1 ou AAAA-2.");
         }
 
         const auto all = repository_.courses(context);
@@ -210,6 +278,8 @@ namespace bcc323 {
             }
             // A tela atual edita apenas curso e período; preserve o nome existente.
             if (value.displayName.empty()) value.displayName = previous->displayName;
+            if (!value.enrollmentNumber) value.enrollmentNumber = previous->enrollmentNumber;
+            if (!value.entryTerm) value.entryTerm = previous->entryTerm;
         }
         repository_.saveProfile(context, value, !previous.has_value());
         return value;
@@ -230,7 +300,7 @@ namespace bcc323 {
 
     AcademicSummary AcademicService::evaluate(const CourseRecord& catalog, const AcademicProfile& profile, const std::vector<std::string>& completed) {
         
-        if (catalog.subjects.empty() || catalog.subjects.size() > 500){
+        if (catalog.subjects.size() > 500){
             throw AppError(503, "invalid_curriculum", "A matriz cadastrada precisa de revisão.");
 
         }
@@ -314,7 +384,10 @@ namespace bcc323 {
                 } 
             }
 
-            if (!item.archived && item.requirementsKnown && std::find(available.begin(), available.end(), d) != available.end()){
+            if (state.state == "available" && result.completedHours < item.minimumHours) {
+                state.state = "blocked";
+            }
+            if (state.state == "available" && std::find(available.begin(), available.end(), d) != available.end()){
                 ++result.availableCount;
             } 
         }
@@ -348,13 +421,28 @@ namespace bcc323 {
         if (subject == catalog.subjects.end() || (done && subject->archived)) {
             throw AppError(404, "subject_not_found", "Disciplina fora da matriz do seu curso.");
         }
-        // Valide o grafo antes de persistir; concluir não exige pré-requisito cumprido:
-        // o histórico real pode conter equivalências. As demais conclusões são mantidas.
         const auto p = repository_.profile(context);
         if (!p){
             throw AppError(409, "profile_required", "Complete seu perfil acadêmico.");
         } 
         auto history = repository_.completedNames(context);
+        if (done && !history.count(subjectId)) {
+            // Só se conclui uma disciplina quando os pré-requisitos ta como concluídos
+            // e quando a carga horária mínima foi atingida. 
+            //Repetir a marcação de uma disciplina que já consta como concluída continua permitido
+            const auto current = evaluateHistory(catalog, base, *p, history);
+            const auto& pending = current.subjects.at(subjectId).missing;
+            if (!pending.empty()) {
+                throw AppError(409, "prerequisites_missing",
+                               "Conclua antes os pré-requisitos: " + describeSubjects(catalog, pending) + ".");
+            }
+            if (current.completedHours < subject->minimumHours) {
+                throw AppError(409, "minimum_hours_missing",
+                               "Esta disciplina exige pelo menos " + std::to_string(subject->minimumHours) +
+                               " h concluídas; seu histórico tem " + std::to_string(current.completedHours) + " h.");
+            }
+        }
+        // Validar o grafo antes de persistir. As demais conclusões são mantidas ao desmarcar.
         if (done) {
             history.try_emplace(subjectId, subject->name);
         } else {

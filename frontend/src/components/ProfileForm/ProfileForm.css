@@ -1,26 +1,29 @@
-.profile-form input[type="number"] {
-  max-width: 344px;
-}
 .profile-form {
-  max-width: 900px;
-  padding: 32px;
+  max-width: 850px;
 }
-.profile-form label {
-  margin-top: 32px;
+
+.profile-identity {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
+
+.profile-identity p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
 .profile-form > button {
   margin-top: 24px;
-  min-width: min(250px, 100%);
 }
-.profile-form .amber {
-  margin-top: 28px;
-  font-size: 14px;
-}
+
 @media (max-width: 650px) {
-  .profile-form {
-    padding: 20px;
-  }
-  .profile-form label {
-    margin-top: 20px;
-  }
+  .profile-fields { grid-template-columns: minmax(0, 1fr); }
+  .profile-form > button { width: 100%; }
 }

@@ -1,7 +1,7 @@
 import "./MatrixScreen.css";
+import { useState } from "react";
 import type { Curriculum, Evaluation } from "../../../services/api";
-import { Panel } from "../../../components/Panel/Panel";
-import { labels } from "../constants";
+import { labels, periodLabel, subjectKind } from "../constants";
 
 type Props = {
   catalog: Curriculum;
@@ -11,88 +11,64 @@ type Props = {
   go: (route: string) => void;
 };
 
-export function MatrixScreen({
-  catalog,
-  evaluation,
-  search,
-  setSearch,
-  go,
-}: Props) {
-  const periods = Math.max(8, ...catalog.subjects.map((item) => item.period));
-  const query = search.toLocaleLowerCase();
-  const matches = catalog.subjects.filter((item) =>
-    `${item.name} ${item.id}`.toLocaleLowerCase().includes(query),
-  );
+export function MatrixScreen({ catalog, evaluation, search, setSearch, go }: Props) {
+  const [group, setGroup] = useState("all");
+  const active = catalog.subjects.filter((item) => !item.archived);
+  const query = search.trim().toLocaleLowerCase("pt-BR");
+  const groupOf = (item: Curriculum["subjects"][number]) =>
+    item.kind === "elective" || item.kind === "activity" ? item.kind : String(item.period);
+  const groupLabel = (value: string) => value === "elective" ? "Eletivas"
+    : value === "activity" ? "Atividades" : periodLabel(Number(value));
+  const periods = [...new Set(active.map(groupOf))].sort((a, b) =>
+    (Number(a) || (a === "elective" ? 22 : a === "activity" ? 23 : 21))
+    - (Number(b) || (b === "elective" ? 22 : b === "activity" ? 23 : 21)));
+  const matches = active.filter((item) => (group === "all" || groupOf(item) === group)
+    && (item.name + " " + item.id).toLocaleLowerCase("pt-BR").includes(query));
+
   return (
     <>
-      <Panel>
-        <div className="summary">
-          <div>
-            <b>Curso: {catalog.name}</b>
-            <p>
-              Versão da matriz: a validar · Recorte de {catalog.subjects.length}{" "}
-              disciplinas
-            </p>
-          </div>
-          <div>
-            <b>{evaluation.completedHours} h concluídas · Sua trajetória</b>
-            <p>Marque apenas as disciplinas já concluídas.</p>
-          </div>
-        </div>
-      </Panel>
-      <label className="search">
-        Buscar disciplina
-        <input
-          type="search"
-          placeholder="Nome ou código da disciplina"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </label>
-      <p className="legend">
-        ✓ Concluída · ○ Disponível · ! Pré-requisito pendente · ? Requisitos a
-        validar · Disciplina arquivada
-      </p>
-      <div
-        className="matrix-scroll"
-        tabIndex={0}
-        aria-label="Matriz por período"
-      >
-        <div className="matrix" style={{ gridTemplateColumns: `repeat(${periods}, minmax(128px, 1fr))` }}>
-          {Array.from({ length: periods }, (_, index) => (
-            <section key={index}>
-              <h3>{index + 1}º período</h3>
-              {matches.filter((item) => item.period === index + 1).map((item) => {
+      <div className="matrix-toolbar">
+        <label>Buscar disciplina
+          <input type="search" placeholder="Nome ou código da disciplina" value={search}
+            onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <label>Período ou categoria
+          <select value={group} onChange={(event) => setGroup(event.target.value)}>
+            <option value="all">Todos os componentes</option>
+            {periods.map((value) => <option key={value} value={value}>{groupLabel(value)}</option>)}
+          </select>
+        </label>
+      </div>
+      <ul className="matrix-legend" aria-label="Legenda dos estados">
+        {(["completed", "available", "blocked", "unknown"] as const).map((state) =>
+          <li key={state} className={state}>{labels[state]}</li>)}
+      </ul>
+      <p className="muted" role="status">{matches.length} de {active.length} componentes
+        {catalog.illustrative ? " · Matriz ilustrativa" : ""}</p>
+      {periods.map((value) => {
+        const items = matches.filter((item) => groupOf(item) === value)
+          .sort((a, b) => a.id.localeCompare(b.id, "pt-BR"));
+        if (!items.length) return null;
+        return (
+          <section key={value} className="matrix-section" aria-label={groupLabel(value)}>
+            <h2>{groupLabel(value)} <small>{items.length}</small></h2>
+            <div className="matrix">
+              {items.map((item) => {
                 const state = evaluation.subjects[item.id]?.state ?? "unknown";
                 return (
-                  <button className={`subject-card ${state}`} key={item.id} onClick={() => go(`subject/${item.id}`)}>
-                    <span>{item.id}</span>
+                  <button className={"subject-card " + state} key={item.id} onClick={() => go("subject/" + item.id)}>
+                    <span className="subject-code">{item.id}</span>
                     <b>{item.name}</b>
-                    <small>{item.hours} h</small>
-                    <span>{labels[state]}</span>
+                    <small>{item.hours} h · {subjectKind[item.kind ?? "required"]}</small>
+                    <span className="subject-state">{labels[state]}</span>
                   </button>
                 );
               })}
-            </section>
-          ))}
-        </div>
-      </div>
-      {search && !matches.length && <p>Nenhuma disciplina encontrada.</p>}
-      <Panel tone="highlight">
-        <h2>Atualize seu progresso em um só lugar</h2>
-        <p>
-          Consulte o detalhe de uma disciplina ou atualize várias conclusões
-          pela tela de histórico.
-        </p>
-        <div className="actions">
-          {catalog.subjects.some((item) => item.id === "BCC201" && !item.archived) && <button onClick={() => go("subject/BCC201")}>
-            Ver Introdução à Programação
-          </button>}
-          <button className="secondary" onClick={() => go("history")}>
-            Ver histórico
-          </button>
-        </div>
-      </Panel>
+            </div>
+          </section>
+        );
+      })}
+      {!matches.length && <p>{active.length ? "Nenhum componente encontrado." : "A matriz do curso ainda não foi publicada."}</p>}
     </>
   );
 }

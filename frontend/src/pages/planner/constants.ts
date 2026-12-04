@@ -1,8 +1,16 @@
+export const subjectKind = {
+  required: "Obrigatória",
+  elective: "Eletiva",
+  activity: "Atividade",
+};
+
+export const periodLabel = (period: number) => period ? period + "º período" : "Sem período sugerido";
+
 export const labels = {
   completed: "✓ Concluída",
-  available: "○ Disponível",
-  blocked: "! Pré-requisito pendente",
-  unknown: "? Requisitos a validar",
+  available: "○ Requisitos atendidos",
+  blocked: "! Requisitos pendentes",
+  unknown: "? Requisitos em revisão",
   in_progress: "Em andamento",
   archived: "Disciplina arquivada",
 };

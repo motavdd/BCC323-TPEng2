@@ -15,8 +15,14 @@ service cloud.firestore {
     }
 
     function validProfile() {
-      return request.resource.data.keys().hasOnly(['displayName', 'course', 'courseId', 'period', 'createdAt'])
+      return request.resource.data.keys().hasOnly(['displayName', 'course', 'courseId', 'period', 'createdAt', 'enrollmentNumber', 'entryTerm'])
         && (!('courseId' in request.resource.data) || (request.resource.data.courseId is string && request.resource.data.courseId.size() > 0 && request.resource.data.courseId.size() <= 100))
+        && (!('enrollmentNumber' in request.resource.data)
+            || (request.resource.data.enrollmentNumber is string
+                && request.resource.data.enrollmentNumber.matches('^([0-9]{1,20})?$')))
+        && (!('entryTerm' in request.resource.data)
+            || (request.resource.data.entryTerm is string
+                && request.resource.data.entryTerm.matches('^([1-9][0-9]{3}-[12])?$')))
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 100
         && request.resource.data.course is string
@@ -36,7 +42,7 @@ service cloud.firestore {
       allow update: if isOwner(userId)
         && validProfile()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['displayName', 'course', 'courseId', 'period']);
+             .hasOnly(['displayName', 'course', 'courseId', 'period', 'enrollmentNumber', 'entryTerm']);
       allow delete: if false;
 
       match /completedCourses/{courseId} {

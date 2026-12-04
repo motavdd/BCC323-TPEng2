@@ -1,4 +1,5 @@
 import "./SubjectCategories.css";
+import { periodLabel } from "../../pages/planner/constants";
 import { useState } from "react";
 import type { Evaluation, Subject } from "../../services/api";
 import {
@@ -62,7 +63,7 @@ export function SubjectCategories({ subjects, states, onOpen, initial = "availab
                 <span className="category-code">{subject.id}</span>
                 <span className="category-name">{subject.name}</span>
                 <span className="category-meta">
-                  {subject.period}º período · {subject.hours} h
+                  {periodLabel(subject.period)} · {subject.hours} h
                 </span>
               </button>
             </li>

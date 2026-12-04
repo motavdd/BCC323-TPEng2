@@ -17,7 +17,10 @@ namespace bcc323 {
     // UID é a identidade persistente. Nunca se recebe o UID do corpo da requisição.
     struct RequestContext { std::string uid; std::string token; bool emailVerified = false; };
 
-    struct AcademicProfile { std::string displayName; std::string course; std::string courseId; int period = 1; };
+    struct AcademicProfile { std::string displayName; std::string course; std::string courseId; int period = 1;
+        std::optional<std::string> enrollmentNumber{};
+        std::optional<std::string> entryTerm{};
+    };
 
     struct SubjectRecord {
         std::string id, name;
@@ -25,6 +28,8 @@ namespace bcc323 {
         std::vector<std::string> prerequisites;
         bool requirementsKnown = false;
         bool archived = false;
+        std::string kind = "required";
+        int minimumHours = 0;
     };
 
     struct ClassTimeRecord { std::string day, start, end, room; };

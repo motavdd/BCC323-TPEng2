@@ -25,7 +25,7 @@ export function useRegistration(register: (data: RegistrationData) => Promise<vo
     setFieldErrors(errors);
     if (hasErrors(errors)) {
       setState({ status: 'idle' });
-      return;
+      return Object.keys(errors)[0] as RegistrationField;
     }
     setState({ status: 'submitting' });
     try {

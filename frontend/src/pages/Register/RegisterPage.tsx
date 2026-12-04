@@ -1,5 +1,5 @@
-import "../Access/Access.css";
 import "./Register.css";
+import { AccountLayout } from "../../components/AccountLayout/AccountLayout";
 import { useState, type FormEvent } from "react";
 import { useRegistration } from "../../hooks/useRegistration";
 import type {
@@ -57,43 +57,40 @@ export function RegisterPage({ onRegister, onBackToLogin }: Props) {
   }
 
   /** Atributos de acessibilidade que ligam o campo à sua mensagem de erro. */
-  function errorProps(field: RegistrationField) {
+  function errorProps(field: RegistrationField, hint?: string) {
     const invalid = Boolean(fieldErrors[field]);
     return {
       "aria-invalid": invalid,
-      "aria-describedby": invalid ? `${field}-error` : undefined,
+      "aria-describedby": invalid ? `${field}-error` : hint,
     };
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    void submit(data);
+    const form = event.currentTarget as HTMLFormElement;
+    void submit(data).then((invalidField) => {
+      if (invalidField) form.querySelector<HTMLElement>("#" + invalidField)?.focus();
+    });
   }
 
   return (
-    <main className="access register">
-      <aside className="access-brand">
-        <strong>MyPlanner</strong>
-      </aside>
-      <section className="access-body">
-        <header>
-          <h1>Crie sua conta</h1>
-          <p>Informe seus dados e o ponto em que você está no curso.</p>
-        </header>
-        <form
-          className="panel access-form register-form"
-          onSubmit={handleSubmit}
-          noValidate
-        >
-          <fieldset disabled={busy}>
-            <legend>Dados de acesso</legend>
+    <AccountLayout title="Crie sua conta"
+      description="Após o cadastro, enviaremos um link para confirmar seu e-mail institucional.">
+      <form
+        className="panel register-form"
+        aria-busy={busy}
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <fieldset disabled={busy}>
+          <legend>Identificação e acesso</legend>
 
+          <div className="register-field">
             <label htmlFor="name">
               Nome completo
               <input
                 id="name"
                 autoComplete="name"
-                placeholder="Como você quer ser chamado"
                 value={data.name}
                 onChange={(e) => update("name", e.target.value)}
                 maxLength={NAME_MAX_LENGTH}
@@ -102,7 +99,9 @@ export function RegisterPage({ onRegister, onBackToLogin }: Props) {
               />
             </label>
             <FieldError id="name-error" text={fieldErrors.name} />
+          </div>
 
+          <div className="register-field">
             <label htmlFor="email">
               E-mail
               <input
@@ -114,43 +113,47 @@ export function RegisterPage({ onRegister, onBackToLogin }: Props) {
                 onChange={(e) => update("email", e.target.value)}
                 maxLength={254}
                 required
-                {...errorProps("email")}
+                {...errorProps("email", "email-hint")}
               />
             </label>
             <FieldError id="email-error" text={fieldErrors.email} />
+            {!fieldErrors.email && <p id="email-hint" className="field-hint">Use @aluno.ufop.edu.br ou @ufop.edu.br.</p>}
+          </div>
 
+          <div className="register-field">
             <label htmlFor="password">Senha</label>
-            <div className="password-field">
+            <div className="register-password">
               <input
                 id="password"
                 type={visible ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder={`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres`}
                 value={data.password}
                 onChange={(e) => update("password", e.target.value)}
                 minLength={PASSWORD_MIN_LENGTH}
                 required
-                {...errorProps("password")}
+                {...errorProps("password", "password-hint")}
               />
               <button
                 type="button"
                 className="text-button"
-                aria-pressed={visible}
+                aria-controls="password passwordConfirmation"
                 aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
-                onClick={() => setVisible(!visible)}
+                onClick={() => setVisible((current) => !current)}
               >
                 {visible ? "Ocultar" : "Mostrar"}
               </button>
             </div>
             <FieldError id="password-error" text={fieldErrors.password} />
+            {!fieldErrors.password && <p id="password-hint" className="field-hint">Use pelo menos {PASSWORD_MIN_LENGTH} caracteres.</p>}
+          </div>
 
+          <div className="register-field">
             <label htmlFor="passwordConfirmation">
               Confirmar senha
               <input
                 id="passwordConfirmation"
                 type={visible ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder="Repita a senha"
                 value={data.passwordConfirmation}
                 onChange={(e) => update("passwordConfirmation", e.target.value)}
                 required
@@ -161,11 +164,13 @@ export function RegisterPage({ onRegister, onBackToLogin }: Props) {
               id="passwordConfirmation-error"
               text={fieldErrors.passwordConfirmation}
             />
-          </fieldset>
+          </div>
+        </fieldset>
 
-          <fieldset disabled={busy}>
-            <legend>Dados acadêmicos</legend>
+        <fieldset disabled={busy}>
+          <legend>Dados acadêmicos</legend>
 
+          <div className="register-field">
             <label htmlFor="course">
               Curso
               <input
@@ -178,7 +183,9 @@ export function RegisterPage({ onRegister, onBackToLogin }: Props) {
               />
             </label>
             <FieldError id="course-error" text={fieldErrors.course} />
+          </div>
 
+          <div className="register-field">
             <label htmlFor="period">
               Período atual
               <input
@@ -191,39 +198,60 @@ export function RegisterPage({ onRegister, onBackToLogin }: Props) {
                 value={Number.isNaN(data.period) ? "" : data.period}
                 onChange={(e) => update("period", e.target.valueAsNumber)}
                 required
-                {...errorProps("period")}
+                {...errorProps("period", "period-hint")}
               />
             </label>
             <FieldError id="period-error" text={fieldErrors.period} />
             {!fieldErrors.period && (
-              <p className="muted field-hint">
+              <p id="period-hint" className="field-hint">
                 Informe um período de {PERIOD_MIN} a {PERIOD_MAX}.
               </p>
             )}
-          </fieldset>
-
-          {state.status === "error" && (
-            <p role="alert" className="notice danger">
-              {state.message}
-            </p>
-          )}
-
-          <div className="actions">
-            <button type="submit" disabled={busy}>
-              {busy ? "Aguarde…" : "Criar conta"}
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy}
-              onClick={onBackToLogin}
-            >
-              Já tenho conta
-            </button>
           </div>
-        </form>
-        <footer>Planejamento acadêmico · Não realiza matrícula</footer>
-      </section>
-    </main>
+          <div className="register-field">
+            <label htmlFor="enrollmentNumber">
+              Matrícula <span className="register-optional">(opcional)</span>
+              <input id="enrollmentNumber" inputMode="numeric" maxLength={20}
+                value={data.enrollmentNumber ?? ""}
+                onChange={(event) => update("enrollmentNumber", event.target.value)}
+                {...errorProps("enrollmentNumber", "enrollment-hint")} />
+            </label>
+            <FieldError id="enrollmentNumber-error" text={fieldErrors.enrollmentNumber} />
+            {!fieldErrors.enrollmentNumber && <p id="enrollment-hint" className="field-hint">Informe somente os números da matrícula.</p>}
+          </div>
+          <div className="register-field">
+            <label htmlFor="entryTerm">
+              Semestre de ingresso <span className="register-optional">(opcional)</span>
+              <input id="entryTerm" placeholder="2026-1" maxLength={6}
+                value={data.entryTerm ?? ""}
+                onChange={(event) => update("entryTerm", event.target.value)}
+                {...errorProps("entryTerm", "entry-term-hint")} />
+            </label>
+            <FieldError id="entryTerm-error" text={fieldErrors.entryTerm} />
+            {!fieldErrors.entryTerm && <p id="entry-term-hint" className="field-hint">Use AAAA-1 ou AAAA-2.</p>}
+          </div>
+        </fieldset>
+
+        {state.status === "error" && (
+          <p role="alert" className="notice danger">
+            {state.message}
+          </p>
+        )}
+
+        <div className="register-actions">
+          <button type="submit" disabled={busy}>
+            {busy ? "Aguarde…" : "Criar conta"}
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy}
+            onClick={onBackToLogin}
+          >
+            Já tenho conta
+          </button>
+        </div>
+      </form>
+    </AccountLayout>
   );
 }

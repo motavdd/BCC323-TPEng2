@@ -66,7 +66,7 @@ namespace {
             if (change.effectiveDate > date) break;
             if (change.subject) {
                 const auto item = findRecord(course.subjects, change.subject->id);
-                if (item != course.subjects.end()) *item = *change.subject;
+                if (item != course.subjects.end() && !item->archived) *item = *change.subject;
             } else if (change.offering && change.term == term) {
                 const auto item = findRecord(course.offerings, change.offering->id);
                 if (item != course.offerings.end()) *item = *change.offering;
@@ -141,7 +141,7 @@ ScheduledChange AcademicService::scheduleChange(const RequestContext& context, c
             throw AppError(404, "subject_not_found", "Disciplina fora da matriz.");
         }
         if (!validText(subject.name) || subject.hours < 0 || subject.hours > 10000
-            || subject.period < 1 || subject.period > 20) {
+            || subject.period < 0 || subject.period > 20) {
             throw AppError(400, "invalid_subject", "Informe nome, carga horária e período válidos.");
         }
     } else {

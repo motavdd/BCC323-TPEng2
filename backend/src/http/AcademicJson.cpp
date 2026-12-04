@@ -41,7 +41,10 @@ namespace bcc323 {
     }
     Json toJson(const AcademicProfile& p) {
         Json out; out["displayName"] = p.displayName; out["course"] = p.course;
-        out["courseId"] = p.courseId; out["period"] = p.period; return out;
+        out["courseId"] = p.courseId; out["period"] = p.period;
+        if (p.enrollmentNumber && !p.enrollmentNumber->empty()) out["enrollmentNumber"] = *p.enrollmentNumber;
+        if (p.entryTerm && !p.entryTerm->empty()) out["entryTerm"] = *p.entryTerm;
+        return out;
     }
     Json toJson(const CourseRecord& c) {
         Json out; out["id"] = c.id; out["name"] = c.name; out["illustrative"] = c.illustrative;
@@ -50,6 +53,7 @@ namespace bcc323 {
             Json item; item["id"] = s.id; item["name"] = s.name; item["hours"] = s.hours;
             item["period"] = s.period; item["prerequisites"] = s.prerequisites;
             item["requirementsKnown"] = s.requirementsKnown; item["archived"] = s.archived;
+            item["kind"] = s.kind; item["minimumHours"] = s.minimumHours;
             subjects.push_back(std::move(item));
         }
         for (const auto& o : c.offerings) {
@@ -86,7 +90,8 @@ namespace bcc323 {
         }
         for (const auto& field : input) {
             const std::string key = field.key();
-            if (key != "course" && key != "period" && key != "courseId" && key != "displayName"){
+            if (key != "course" && key != "period" && key != "courseId" && key != "displayName"
+                && key != "enrollmentNumber" && key != "entryTerm"){
                 throw AppError(400, "unexpected_field", "O perfil contém campos não permitidos.");
 
             }
@@ -104,13 +109,20 @@ namespace bcc323 {
             }
             p.displayName = input["displayName"].s();
         }
+        if (input.has("enrollmentNumber")) p.enrollmentNumber = readText(input["enrollmentNumber"]);
+        if (input.has("entryTerm")) p.entryTerm = readText(input["entryTerm"]);
         const auto first = p.course.find_first_not_of(" \t\r\n");
         p.course = first == std::string::npos ? "" : p.course.substr(first, p.course.find_last_not_of(" \t\r\n") - first + 1);
         return p;
     }
 
     SubjectRecord subjectFromJson(const std::string& id, const crow::json::rvalue& input) {
-        validateFields(input, {"name", "hours", "period", "prerequisites", "requirementsKnown"});
+        const bool extended = input && input.t() == Type::Object && (input.has("kind") || input.has("minimumHours"));
+        if (extended) {
+            validateFields(input, {"name", "hours", "period", "prerequisites", "requirementsKnown", "kind", "minimumHours"});
+        } else {
+            validateFields(input, {"name", "hours", "period", "prerequisites", "requirementsKnown"});
+        }
         const auto& known = input["requirementsKnown"];
         const auto& prerequisites = input["prerequisites"];
         if ((known.t() != Type::True && known.t() != Type::False)
@@ -118,9 +130,29 @@ namespace bcc323 {
             throw AppError(400, "invalid_prerequisites", "Informe uma lista de pré-requisitos válida.");
         }
         SubjectRecord result{id, readText(input["name"]), readInteger(input["hours"], 1, 10000),
-            readInteger(input["period"], 1, 20), {}, known.b()};
+            readInteger(input["period"], 0, 20), {}, known.b()};
+        if (extended) {
+            result.kind = readText(input["kind"]);
+            result.minimumHours = readInteger(input["minimumHours"], 0, 10000);
+            if (result.kind != "required" && result.kind != "elective" && result.kind != "activity") {
+                throw AppError(400, "invalid_subject", "Categoria curricular inválida.");
+            }
+        }
         for (const auto& prerequisite : prerequisites) {
             result.prerequisites.push_back(readText(prerequisite));
+        }
+        return result;
+    }
+
+    std::vector<SubjectRecord> curriculumFromJson(const crow::json::rvalue& input) {
+        validateFields(input, {"subjects"});
+        const auto& subjects = input["subjects"];
+        if (subjects.t() != Type::Object || subjects.size() == 0 || subjects.size() > 500) {
+            throw AppError(400, "invalid_curriculum", "Envie entre 1 e 500 componentes curriculares.");
+        }
+        std::vector<SubjectRecord> result;
+        for (const auto& subject : subjects) {
+            result.push_back(subjectFromJson(std::string(subject.key()), subject));
         }
         return result;
     }

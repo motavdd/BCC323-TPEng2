@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { User } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import type { Curriculum, Evaluation, Offering, Profile } from "../services/api";
-import { academicApi } from "../services/academic";
+import { academicApi, type ProfileInput } from "../services/academic";
 import { planStorage } from "../services/planStorage";
 import { db } from "../services/firebase";
 import { message } from "../utils/errors";
@@ -246,9 +246,9 @@ export function usePlanner(user: User) {
     setChooser(false);
   }
 
-  async function saveProfile(course: string, period: number) {
+  async function saveProfile(input: ProfileInput) {
     await perform(async () => {
-      const result = await academicApi.saveProfile({ course, period });
+      const result = await academicApi.saveProfile(input);
       setProfile(result.profile);
       setCatalog(undefined);
       setEvaluation(undefined);

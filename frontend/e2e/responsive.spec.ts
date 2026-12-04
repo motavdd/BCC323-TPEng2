@@ -63,7 +63,7 @@ test('telas públicas, aluno e coordenação se ajustam à largura disponível',
       ] } },
     } } })).ok()).toBeTruthy();
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Seja Bem Vindo' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible();
     await checkLayout(page, 'login');
     await page.getByRole('button', { name: 'Primeiro acesso? Criar conta' }).click();
     await checkLayout(page, 'cadastro');

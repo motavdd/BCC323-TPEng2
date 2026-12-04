@@ -2,6 +2,9 @@ import "./Coordinator.css";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Panel } from "../../components/Panel/Panel";
 import { api, type Curriculum, type Offering, type Subject } from "../../services/api";
+import { MatrixImport } from "./MatrixImport";
+import type { DraftSubject } from "./importCurriculum";
+import { subjectKind, periodLabel } from "../planner/constants";
 import { message } from "../../utils/errors";
 
 type Catalog = Curriculum & { revision: string };
@@ -13,6 +16,8 @@ export function Coordinator({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [catalog, setCatalog] = useState<Catalog>();
   const [tab, setTab] = useState<Editor["kind"]>("subject");
   const [editor, setEditor] = useState<Editor>();
+  const [importing, setImporting] = useState(false);
+  const [catalogSearch, setCatalogSearch] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -54,8 +59,20 @@ export function Coordinator({ onSignOut }: { onSignOut: () => Promise<void> }) {
     });
   }
 
+  function publish(subjects: DraftSubject[], revision: string) {
+    void perform(async () => {
+      const byCode = Object.fromEntries(subjects.map(({ id, ...subject }) => [id, subject]));
+      const result = await api<Catalog>("/coordinator/curriculum", { subjects: byCode }, "PUT", revision);
+      setCatalog(result);
+      setCatalogSearch("");
+      setImporting(false);
+      setNotice("Matriz publicada.");
+    });
+  }
+
   function selectTab(next: Editor["kind"]) {
     setTab(next);
+    setImporting(false);
     openEditor();
   }
 
@@ -74,6 +91,9 @@ export function Coordinator({ onSignOut }: { onSignOut: () => Promise<void> }) {
   }
 
   const subjects = catalog?.subjects.filter((item) => !item.archived) ?? [];
+  const query = catalogSearch.trim().toLocaleLowerCase("pt-BR");
+  const visibleSubjects = (catalog?.subjects ?? []).filter(({ id, name }) =>
+    (id + " " + name).toLocaleLowerCase("pt-BR").includes(query));
   const editSubject = catalog?.subjects.find((item) => item.id === editor?.id);
   const editOffering = catalog?.offerings.find((item) => item.id === editor?.id);
   const feedback = error && (
@@ -102,24 +122,37 @@ export function Coordinator({ onSignOut }: { onSignOut: () => Promise<void> }) {
             <h1>{tab === "subject" ? "Matriz curricular" : "Turmas e horários"}</h1>
             {catalog && <p>{catalog.name}{catalog.illustrative ? " · Catálogo ilustrativo" : ""}</p>}
           </div>
-          {catalog && !editor && (tab === "subject"
-            ? <button disabled={busy} onClick={() => openEditor({ kind: "subject" })}>Nova disciplina</button>
+          {catalog && !editor && !importing && (tab === "subject"
+            ? <div className="actions">
+                <button disabled={busy} onClick={() => openEditor({ kind: "subject" })}>Nova disciplina</button>
+                <button className="secondary" disabled={busy} onClick={() => {
+                  openEditor();
+                  setImporting(true);
+                }}>Importar matriz</button>
+              </div>
             : <button disabled={busy || !subjects.length}
                 onClick={() => openEditor({ kind: "offering" })}>Nova turma</button>)}
         </header>
         {notice && <p role="status" className="notice success">{notice}</p>}
-        {!editor && feedback}
+        {!editor && !importing && feedback}
         {!catalog && !error && <p role="status">Carregando matriz…</p>}
-        {catalog && tab === "subject" && (
+        {catalog && importing && <MatrixImport catalog={catalog} busy={busy} error={error}
+          onPublish={publish} onClose={() => { setImporting(false); openEditor(); }} />}
+        {catalog && tab === "subject" && !importing && (
           <>
             {editor?.kind === "subject" && <SubjectForm key={editor.id ?? "new"} subject={editSubject}
               catalog={catalog} busy={busy} onCancel={() => openEditor()} feedback={feedback}
               onSave={(id, data) => change("subject", id, data)} />}
+            <label className="catalog-search">Buscar disciplina
+              <input type="search" value={catalogSearch} placeholder="Nome ou código da disciplina"
+                onChange={(event) => setCatalogSearch(event.target.value)} />
+            </label>
             <div className="coordinator-catalog">
-              {!catalog.subjects.length && <Panel><p>Nenhuma disciplina cadastrada.</p></Panel>}
-              {catalog.subjects.map((item) => <Panel key={item.id}>
+              {!visibleSubjects.length && <Panel><p>{query ? "Nenhuma disciplina encontrada." : "Nenhuma disciplina cadastrada."}</p></Panel>}
+              {visibleSubjects.map((item) => <Panel key={item.id}>
                 <h2>{item.id} · {item.name}</h2>
-                <p>{item.hours} h · {item.period}º período{item.archived && " · Arquivada"}</p>
+                <p>{item.hours} h · {periodLabel(item.period)} · {subjectKind[item.kind ?? "required"]}{item.archived && " · Arquivada"}</p>
+                {!!item.minimumHours && <p>Exige {item.minimumHours} h concluídas.</p>}
                 <p>Pré-requisitos: {item.prerequisites.join(", ") || (item.requirementsKnown ? "Nenhum" : "A validar")}</p>
                 {!item.archived && <div className="actions">
                   <button className="secondary" disabled={busy} aria-label={`Editar disciplina ${item.id}`}
@@ -201,6 +234,8 @@ function SubjectForm({ subject, catalog, busy, onCancel, onSave, feedback }: For
       period: Number(fields.get("period")),
       prerequisites,
       requirementsKnown: fields.has("requirementsKnown"),
+      kind: fields.get("kind") as Subject["kind"],
+      minimumHours: Number(fields.get("minimumHours")),
     });
   }
 
@@ -214,7 +249,16 @@ function SubjectForm({ subject, catalog, busy, onCancel, onSave, feedback }: For
       <label>Nome da disciplina <input name="name" defaultValue={subject?.name} autoFocus={!!subject} required maxLength={160} /></label>
       <div className="coordinator-fields">
         <label>Carga horária <input name="hours" type="number" defaultValue={subject?.hours ?? 60} required min={1} max={10000} /></label>
-        <label>Período sugerido <input name="period" type="number" defaultValue={subject?.period ?? 1} required min={1} max={20} /></label>
+        <label>Período sugerido <input name="period" type="number" defaultValue={subject?.period ?? 1} required min={0} max={20} /></label>
+      </div>
+      <p className="muted">Use 0 quando não houver período sugerido.</p>
+      <div className="coordinator-fields">
+        <label>Tipo <select name="kind" defaultValue={subject?.kind ?? "required"}>
+          {Object.entries(subjectKind).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+        <label>Horas concluídas exigidas
+          <input name="minimumHours" type="number" defaultValue={subject?.minimumHours ?? 0} required min={0} max={10000} />
+        </label>
       </div>
       <fieldset className="prerequisites">
         <legend>Pré-requisitos</legend>

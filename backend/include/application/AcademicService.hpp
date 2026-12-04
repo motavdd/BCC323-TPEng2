@@ -22,6 +22,8 @@ namespace bcc323 {
         AcademicSummary setCompleted(const RequestContext& context, const std::string& subjectId, bool completed);
         std::optional<std::string> coordinatorCourse(const RequestContext&);
         CourseRecord coordinatorCatalog(const RequestContext&);
+        CourseRecord publishCurriculum(const RequestContext&, const std::string& revision,
+                                       const std::vector<SubjectRecord>& subjects);
         CourseRecord changeSubject(const RequestContext&, const std::string& revision,
                                    const std::string& id, const std::optional<SubjectRecord>&);
         CourseRecord changeOffering(const RequestContext&, const std::string& revision,

@@ -22,6 +22,15 @@ namespace {
         throw std::runtime_error("Era esperado erro de aplicação");
     }
 
+    AppError captureError(const std::function<void()>& action) {
+        try {
+            action();
+        } catch (const AppError& e) {
+            return e;
+        }
+        throw std::runtime_error("Era esperado erro de aplicação");
+    }
+
     void testarHistoricoAcademico() {
         test::MemoryRepository repository;
         AcademicService service(repository);
@@ -30,36 +39,53 @@ namespace {
 
         service.saveProfile(aluno, {"Aluno", "Computação", "", 1});
 
-        // 1. Registro com pre-requisito pendente
-        auto result = service.setCompleted(aluno, "B", true);
+        // 1. Disciplina com pre-requisito pendente nao pode ser concluida
+        const auto recusa = captureError([&] { service.setCompleted(aluno, "B", true); });
 
-        check(result.completedCount == 1,
-            "Historico deve conter uma disciplina concluida");
+        check(recusa.status == 409 && recusa.code == "prerequisites_missing",
+            "Conclusao sem pre-requisito deve ser recusada com 409");
+
+        check(std::string(recusa.what()).find("Introdução (A)") != std::string::npos,
+            "Mensagem deve nomear o pre-requisito pendente");
+
+        check(repository.completed(aluno).empty(),
+            "Conclusao recusada nao deve gravar no historico");
+
+        check(service.summary(aluno).subjects.at("B").state == "blocked",
+            "Disciplina recusada deve continuar bloqueada");
+
+        // 2. Cumprido o pre-requisito, a conclusao e aceita
+        auto result = service.setCompleted(aluno, "A", true);
+
+        check(result.subjects.at("B").state == "available",
+            "Concluir o pre-requisito deve liberar a disciplina seguinte");
+
+        result = service.setCompleted(aluno, "B", true);
+
+        check(result.completedCount == 2 && result.completedHours == 150,
+            "Historico deve conter as duas disciplinas concluidas");
 
         check(result.subjects.at("B").state == "completed",
-            "Registro deve permitir conclusao por equivalencia");
+            "Disciplina com pre-requisito cumprido deve ser concluida");
 
-        check(result.subjects.at("A").state == "available",
-            "Pre-requisito nao deve ser concluido automaticamente");
-
-        check(result.completedHours == 90,
-            "Carga horaria deve considerar apenas a disciplina concluida");
-
-        // 2. Consultar novamente o historico
+        // 3. Consultar novamente o historico
         result = service.summary(aluno);
 
-        check(result.completedCount == 1 &&
+        check(result.completedCount == 2 &&
             result.subjects.at("B").state == "completed",
             "Conclusao deve ser preservada em nova consulta");
 
-        // 3. Remocao de disciplina ausente do historico
-        result = service.setCompleted(aluno, "A", false);
+        // 4. Repetir a marcacao de disciplina ja concluida e idempotente
+        check(service.setCompleted(aluno, "B", true).completedCount == 2,
+            "Repetir a conclusao nao deve duplicar nem recusar");
 
-        check(result.completedCount == 1 &&
-            result.subjects.at("B").state == "completed",
+        // 5. Remocao de disciplina ausente do historico
+        result = service.setCompleted(aluno, "C", false);
+
+        check(result.completedCount == 2,
             "Remover disciplina ausente deve preservar o historico");
 
-        // 4. Registro de disciplina inexistente
+        // 6. Registro de disciplina inexistente
         const auto historicoAnterior = repository.completed(aluno);
 
         expectError(404, [&] {
@@ -69,17 +95,74 @@ namespace {
         check(repository.completed(aluno) == historicoAnterior,
             "Registro invalido nao deve modificar o historico");
 
-        // 5. Remocao da disciplina concluida
+        // 7. Remocao das disciplinas concluidas
         result = service.setCompleted(aluno, "B", false);
 
-        check(result.completedCount == 0,
-            "Historico deve ficar vazio apos a remocao");
+        check(result.completedCount == 1 && result.subjects.at("B").state == "available",
+            "Remover B deve manter A e deixar B disponivel");
 
-        check(result.completedHours == 0,
-            "Carga horaria concluida deve voltar a zero");
+        result = service.setCompleted(aluno, "A", false);
+
+        check(result.completedCount == 0 && result.completedHours == 0,
+            "Historico deve ficar vazio apos a remocao");
 
         check(result.subjects.at("B").state == "blocked",
             "Disciplina deve voltar a ficar bloqueada");
+    }
+
+    void testarHorasMinimasNaConclusao() {
+        test::MemoryRepository repository;
+        repository.catalog.subjects.push_back({"D", "Avançada", 60, 3, {}, true, false, "required", 100});
+        AcademicService service(repository);
+        RequestContext aluno{"horas", ""};
+        service.saveProfile(aluno, {"Aluno", "Computação", "", 1});
+
+        service.setCompleted(aluno, "A", true);
+
+        // 60 h concluídas: abaixo das 100 h exigidas por D.
+        const auto poucas = captureError([&] { service.setCompleted(aluno, "D", true); });
+        check(poucas.status == 409 && poucas.code == "minimum_hours_missing",
+            "Carga horaria minima nao atingida deve ser recusada");
+        check(std::string(poucas.what()).find("100") != std::string::npos &&
+              std::string(poucas.what()).find("60") != std::string::npos,
+            "Mensagem deve citar as horas exigidas e as concluidas");
+        check(service.summary(aluno).completed == std::vector<std::string>{"A"},
+            "Recusa por horas nao grava no historico");
+
+        // A (60 h) + B (90 h) = 150 h: D passa a poder ser concluída.
+        service.setCompleted(aluno, "B", true);
+        check(service.setCompleted(aluno, "D", true).subjects.at("D").state == "completed",
+            "Com horas suficientes a disciplina pode ser concluida");
+    }
+
+    void checkCurriculumPublication() {
+        test::MemoryRepository repository;
+        repository.catalog.revision = "revision-1";
+        repository.catalog.illustrative = true;
+        AcademicService service(repository);
+        const RequestContext coordinator{"coordinator", "", true};
+        const RequestContext student{"student", "", true};
+        service.saveProfile(student, {"Aluno", "Computação", "", 1});
+        service.setCompleted(student, "C", true);
+
+        auto first = repository.catalog.subjects.front();
+        SubjectRecord elective{"NEW", "Eletiva", 60, 0, {first.id}, true, false, "elective", 120};
+        auto cyclic = first;
+        cyclic.prerequisites = {elective.id};
+        expectError(403, [&] { service.publishCurriculum(student, "revision-1", {first, elective}); });
+        expectError(409, [&] { service.publishCurriculum(coordinator, "stale", {first, elective}); });
+        expectError(400, [&] { service.publishCurriculum(coordinator, "revision-1", {cyclic, elective}); });
+        expectError(400, [&] { service.publishCurriculum(coordinator, "revision-1", {first, first}); });
+        check(repository.catalog.illustrative, "falhas não publicam alterações");
+
+        const auto saved = service.publishCurriculum(coordinator, "revision-1", {elective, first});
+        check(!saved.illustrative && saved.subjects.front().kind == "elective", "publicação da matriz completa");
+        check(service.summary(student).completed == std::vector<std::string>{"C"}, "publicação preserva conclusões");
+        service.setCompleted(student, "C", false);
+        const auto summary = service.setCompleted(student, first.id, true);
+        check(summary.subjects.at("NEW").state == "blocked", "horas mínimas bloqueiam a eletiva");
+        const auto horas = captureError([&] { service.setCompleted(student, "NEW", true); });
+        check(horas.status == 409 && horas.code == "minimum_hours_missing", "horas mínimas impedem concluir a eletiva");
     }
 
     void checkScheduledChanges() {
@@ -164,9 +247,13 @@ int main() {
         service.saveProfile(second, {"Outro", "Computação", "", 2});
         
         check(service.profile(first)->courseId == "course", "curso persistente");
+        service.saveProfile(first, {"", "Computação", "course", 1, "001234", "2026-1"});
+        expectError(400, [&] { service.saveProfile(first, {"", "Computação", "course", 1, "001234", "2026-3"}); });
         const auto updated = service.saveProfile(first, {"", "Computação", "course", 20});
         check(updated.period == 20 && updated.displayName == "Aluno",
               "edição aceita o último período e preserva o nome");
+        check(updated.enrollmentNumber == "001234" && updated.entryTerm == "2026-1",
+              "perfil preserva os dados acadêmicos omitidos na atualização");
         check(service.summary(first).subjects.at("B").state == "blocked", "requisito inicial");
         
         auto result = service.setCompleted(first, "A", true);
@@ -195,7 +282,9 @@ int main() {
         repository.catalog.subjects[0].prerequisites = {"B"};
         expectError(503, [&] { service.summary(first); });
         checkScheduledChanges();
+        checkCurriculumPublication();
         testarHistoricoAcademico();
+        testarHorasMinimasNaConclusao();
         check(repository.history[first.uid].empty(), "falha não grava histórico");
 
         std::cout << "PASS: perfil, progresso, elegibilidade, isolamento e persistência\n";

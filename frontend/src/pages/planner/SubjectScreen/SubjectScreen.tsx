@@ -1,6 +1,7 @@
 import type { Curriculum, Evaluation, Subject } from "../../../services/api";
 import { Panel } from "../../../components/Panel/Panel";
 import { labels } from "../constants";
+import { completionBlock } from "../../../utils/history";
 
 type Props = {
   subject: Subject;
@@ -27,6 +28,7 @@ export function SubjectScreen({
   go,
   setChooser,
 }: Props) {
+  const blocked = completionBlock(subject, { [subject.id]: state }, catalog, completed);
   return (
     <>
       {confirmRemoval ? (
@@ -66,10 +68,11 @@ export function SubjectScreen({
         <>
           <Panel tone="highlight">
             <h2>{labels[state.state]}</h2>
+            {!!subject.minimumHours && <p>Exige pelo menos {subject.minimumHours} h concluídas.</p>}
             {subject.prerequisites.length === 0 ? (
               <p>
                 {subject.requirementsKnown
-                  ? "Nenhum pré-requisito indicado neste cenário ilustrativo."
+                  ? "Nenhuma disciplina exigida como pré-requisito."
                   : "Os requisitos desta disciplina ainda precisam de validação."}
               </p>
             ) : (
@@ -88,10 +91,8 @@ export function SubjectScreen({
                 ))}
               </ul>
             )}
-            <p className="muted">
-              Confira as regras da sua versão curricular antes de usar a
-              informação.
-            </p>
+            {!subject.requirementsKnown && subject.prerequisites.length > 0 &&
+              <p className="muted">A coordenação ainda precisa conferir os requisitos deste componente.</p>}
           </Panel>
           <Panel>
             <h2>
@@ -103,8 +104,9 @@ export function SubjectScreen({
               Ao registrar a conclusão, o histórico e o total de horas serão
               atualizados.
             </p>
+            {blocked && <p className="muted">{blocked}</p>}
             <div className="actions">
-              <button disabled={busy || state.state === "archived"} onClick={() => void toggleCompleted()}>
+              <button disabled={busy || state.state === "archived" || !!blocked} onClick={() => void toggleCompleted()}>
                 {state.state === "completed"
                   ? "Remover conclusão"
                   : "Marcar como concluída"}

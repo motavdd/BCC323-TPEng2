@@ -24,6 +24,7 @@ export function OverviewScreen({ catalog, evaluation, savedPlan, go }: Props) {
       </Panel>
       <Panel>
         <ProgressBar
+          label={catalog.illustrative ? "Progresso no curso" : "Progresso nos componentes cadastrados"}
           percent={evaluation.progress}
           completedHours={evaluation.completedHours}
           totalHours={evaluation.totalHours}
@@ -46,13 +47,13 @@ export function OverviewScreen({ catalog, evaluation, savedPlan, go }: Props) {
           <p>Disciplinas concluídas</p>
           <strong>{evaluation.completedCount}</strong>
         </Panel>
-        <Panel>
-          <p>Dados do exemplo</p>
-          <h3>Recorte ilustrativo</h3>
-        </Panel>
+        {catalog.illustrative && <Panel>
+          <p>Fonte da matriz</p>
+          <h3>Catálogo ilustrativo</h3>
+        </Panel>}
       </div>
       <Panel>
-        <h2>Histórico para consulta; matriz para edição</h2>
+        <h2>Histórico e planejamento</h2>
         <p>
           Você registra as conclusões uma vez e acompanha o resumo no histórico.
         </p>

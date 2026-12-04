@@ -41,6 +41,14 @@ describe('Regras Firestore', () => {
     await assertSucceeds(setDoc(doc(db, 'users/aluno-1'), { ...profile, courseId: 'computacao-exemplo' }));
     await assertFails(setDoc(doc(db, 'users/aluno-1'), { ...profile, courseId: 123 }));
   });
+  it('valida os dados acadêmicos opcionais no perfil', async () => {
+    const db = env.authenticatedContext('aluno-1', institutional).firestore();
+    const ref = doc(db, 'users/aluno-1');
+    await assertFails(setDoc(ref, { ...profile, enrollmentNumber: 123 }));
+    await assertFails(setDoc(ref, { ...profile, entryTerm: '2026-3' }));
+    await assertSucceeds(setDoc(ref, { ...profile, enrollmentNumber: '00123', entryTerm: '2026-1' }));
+    await assertSucceeds(setDoc(ref, { enrollmentNumber: '', entryTerm: '2026-2' }, { merge: true }));
+  });
   it('impede que aluno altere catálogo de disciplinas', async () => {
     const db = env.authenticatedContext('aluno-1', institutional).firestore();
     await assertFails(setDoc(doc(db, 'courses/BCC323'), { name: 'TPEng2' }));
