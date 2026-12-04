@@ -1,20 +1,6 @@
 import "./Week.css";
 import type { Offering, Curriculum } from "../../services/api";
-
-const days = [
-  ["seg", "segunda", "Segunda"],
-  ["ter", "terca", "Terça"],
-  ["qua", "quarta", "Quarta"],
-  ["qui", "quinta", "Quinta"],
-  ["sex", "sexta", "Sexta"],
-  ["sab", "sabado", "Sábado"],
-];
-
-function dayIndex(value: string) {
-  const day = value.trim().toLowerCase().replace(/-feira$/, "")
-    .normalize("NFD").replace(/\p{Diacritic}/gu, "");
-  return days.findIndex(([short, full]) => day === short || day === full);
-}
+import { WEEK_DAYS as days, dayIndex } from "../../utils/weeklySchedule";
 
 export function Week({
   offerings,
@@ -32,6 +18,7 @@ export function Week({
       name: names.get(offering.subjectId) ?? offering.subjectId,
       group: offering.group,
       code: offering.id,
+      professor: offering.professor,
     })),
   );
   const hours = [...new Set(lessons.filter((lesson) => lesson.dayIndex >= 0)
@@ -70,9 +57,9 @@ export function Week({
                             <dt>Código da turma</dt>
                             <dd>{lesson.code}</dd>
                             <dt>Sala</dt>
-                            <dd>Não informada</dd>
+                            <dd>{lesson.room || "Não informada"}</dd>
                             <dt>Professor</dt>
-                            <dd>Não informado</dd>
+                            <dd>{lesson.professor || "Não informado"}</dd>
                           </dl>
                         </details>
                       ))}

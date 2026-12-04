@@ -1,5 +1,6 @@
 import type { Curriculum, Offering } from "../../../services/api";
 import { Panel } from "../../../components/Panel/Panel";
+import { ScheduleExport } from "../../../components/ScheduleExport/ScheduleExport";
 
 type Props = {
   catalog: Curriculum;
@@ -28,6 +29,11 @@ export function SavedPlanScreen({ catalog, selected, planHours, go }: Props) {
         {!selected.length && <p>Plano vazio salvo.</p>}
         <p>Confira a oferta oficial antes de se matricular.</p>
       </Panel>
+      {selected.length > 0 && (
+        <Panel>
+          <ScheduleExport offerings={selected} catalog={catalog} />
+        </Panel>
+      )}
       <Panel tone="warning">
         <b>Este plano não realiza nem garante sua matrícula.</b>
       </Panel>

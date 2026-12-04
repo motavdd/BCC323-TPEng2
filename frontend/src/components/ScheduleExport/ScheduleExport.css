@@ -1,0 +1,21 @@
+.schedule-export h2 { margin-top: 0; }
+.schedule-day + .schedule-day { border-top: 1px solid #ecebf0; margin-top: .75rem; padding-top: .75rem; }
+.schedule-day h3 { margin: 0 0 .25rem; }
+.schedule-shift h4 {
+  margin: .5rem 0 .25rem;
+  color: var(--muted);
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.schedule-shift ul { list-style: none; padding: 0; margin: 0; }
+.schedule-shift li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: .5rem;
+  padding: .25rem 0;
+}
+.schedule-time { font-variant-numeric: tabular-nums; color: var(--wine); }
+@media (max-width: 550px) {
+  .schedule-shift li { grid-template-columns: 1fr; gap: 0; }
+}
