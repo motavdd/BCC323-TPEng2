@@ -40,7 +40,7 @@ export function MatrixScreen({ catalog, evaluation, search, setSearch, go }: Pro
         </label>
       </div>
       <ul className="matrix-legend" aria-label="Legenda dos estados">
-        {(["completed", "available", "blocked", "unknown"] as const).map((state) =>
+        {(["completed", "in_progress", "available", "blocked", "unknown"] as const).map((state) =>
           <li key={state} className={state}>{labels[state]}</li>)}
       </ul>
       <p className="muted" role="status">{matches.length} de {active.length} componentes

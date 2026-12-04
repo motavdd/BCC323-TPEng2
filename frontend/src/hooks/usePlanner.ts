@@ -213,6 +213,23 @@ export function usePlanner(user: User) {
     });
   }
 
+  async function saveInProgress(id: string, active: boolean) {
+    if (busy) return;
+    await perform(async () => {
+      const summary = await academicApi.setInProgress(id, active);
+      historyVersion.current++;
+      setEvaluation(summary);
+      setCompleted(summary.completed);
+      setNotice(
+        active
+          ? "Disciplina marcada como em andamento."
+          : "Disciplina removida de em andamento.",
+      );
+      setPlanning(undefined);
+      setPlanning(await academicApi.planning());
+    });
+  }
+
   async function savePlan() {
     if (
       busy ||
@@ -306,6 +323,7 @@ export function usePlanner(user: User) {
     title,
     toggleCompleted,
     saveCompletion,
+    saveInProgress,
     savePlan,
     addOffering,
     setPlan,

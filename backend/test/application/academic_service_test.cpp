@@ -228,6 +228,68 @@ namespace {
         check(august.summary(student).subjects.at("B").state == "available",
               "ID estável preserva validação de pré-requisito");
     }
+    void testarDisciplinasEmAndamento() {
+        test::MemoryRepository repository;
+        AcademicService service(repository);
+        RequestContext aluno{"cursando", ""}, outro{"outro", ""};
+        service.saveProfile(aluno, {"Aluno", "Computação", "", 1});
+        service.saveProfile(outro, {"Outro", "Computação", "", 1});
+
+        // 1. Disciplina sem pré-requisito pode ser marcada como em andamento
+        auto result = service.setInProgress(aluno, "A", true);
+        check(result.subjects.at("A").state == "in_progress", "A deve ficar em andamento");
+        check(result.inProgress == std::vector<std::string>{"A"}, "resumo lista as disciplinas em andamento");
+        check(result.completedCount == 0 && result.completedHours == 0 && result.progress == 0,
+              "em andamento não conta como concluída nem soma horas");
+        check(result.subjects.at("B").state == "blocked", "cursar A não libera B");
+        check(service.summary(aluno).subjects.at("A").state == "in_progress", "em andamento persiste");
+        check(service.summary(outro).inProgress.empty(), "isolamento por UID");
+        check(service.setInProgress(aluno, "A", true).inProgress.size() == 1, "PUT idempotente");
+
+        // 2. Pré-requisito pendente impede cursar
+        const auto recusa = captureError([&] { service.setInProgress(aluno, "B", true); });
+        check(recusa.status == 409 && recusa.code == "prerequisites_missing",
+              "B exige A concluída para ficar em andamento");
+        check(repository.inProgress(aluno) == std::vector<std::string>{"A"}, "recusa não grava");
+
+        // 3. Disciplina com requisitos em revisão continua em andamento
+        check(service.setInProgress(aluno, "C", true).subjects.at("C").state == "in_progress",
+              "em andamento prevalece sobre requisitos em revisão");
+        service.setInProgress(aluno, "C", false);
+
+        // 4. Concluir encerra o em andamento
+        result = service.setCompleted(aluno, "A", true);
+        check(result.subjects.at("A").state == "completed" && result.inProgress.empty(),
+              "concluir remove a disciplina de em andamento");
+        check(repository.inProgress(aluno).empty(), "conclusão apaga o registro de em andamento");
+        check(result.subjects.at("B").state == "available", "A concluída libera B");
+
+        // 5. Disciplina concluída não pode voltar a ficar em andamento
+        const auto concluida = captureError([&] { service.setInProgress(aluno, "A", true); });
+        check(concluida.status == 409 && concluida.code == "already_completed", "concluída não fica em andamento");
+
+        // 6. Desmarcar em andamento volta a disciplina para disponível
+        check(service.setInProgress(aluno, "B", true).subjects.at("B").state == "in_progress", "B em andamento");
+        result = service.setInProgress(aluno, "B", false);
+        check(result.subjects.at("B").state == "available" && result.inProgress.empty(), "desmarcar libera B");
+
+        // 7. Falha de gravação e disciplina fora da matriz
+        repository.failHistoryWrite = true;
+        expectError(503, [&] { service.setInProgress(aluno, "B", true); });
+        repository.failHistoryWrite = false;
+        check(repository.inProgress(aluno).empty(), "falha não grava em andamento");
+        expectError(404, [&] { service.setInProgress(aluno, "inexistente", true); });
+
+        // 8. Disciplina arquivada sai do resumo, mas o registro salvo não é apagado
+        service.setInProgress(aluno, "B", true);
+        repository.catalog.subjects[1].archived = true;
+        result = service.summary(aluno);
+        check(result.inProgress.empty() && result.subjects.at("B").state == "archived",
+              "arquivada não aparece em andamento");
+        check(repository.inProgress(aluno) == std::vector<std::string>{"B"}, "registro arquivado preservado");
+        expectError(404, [&] { service.setInProgress(aluno, "B", true); });
+        check(service.setInProgress(aluno, "B", false).inProgress.empty(), "arquivada pode ser desmarcada");
+    }
 }
 
 int main() {
@@ -285,6 +347,7 @@ int main() {
         checkCurriculumPublication();
         testarHistoricoAcademico();
         testarHorasMinimasNaConclusao();
+        testarDisciplinasEmAndamento();
         check(repository.history[first.uid].empty(), "falha não grava histórico");
 
         std::cout << "PASS: perfil, progresso, elegibilidade, isolamento e persistência\n";

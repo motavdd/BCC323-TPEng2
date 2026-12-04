@@ -10,17 +10,24 @@ type Props = {
   evaluation: Evaluation;
   busy: boolean;
   save: (id: string, done: boolean) => Promise<void>;
+  saveInProgress: (id: string, active: boolean) => Promise<void>;
 };
 
-export function HistoryScreen({ catalog, evaluation, busy, save }: Props) {
+export function HistoryScreen({ catalog, evaluation, busy, save, saveInProgress }: Props) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const query = search.trim().toLocaleLowerCase("pt-BR");
   const completed = new Set(evaluation.completed);
+  const inProgress = new Set(evaluation.inProgress ?? []);
+  const matches = (id: string) =>
+    status === "all"
+    || (status === "completed" && completed.has(id))
+    || (status === "in_progress" && inProgress.has(id))
+    || (status === "pending" && !completed.has(id) && !inProgress.has(id));
   const historicalName = (id: string) => evaluation.completedNames?.[id];
   const subjects = catalog.subjects.filter(({ id, name, archived }) =>
     (!archived || completed.has(id))
-    && (status === "all" || completed.has(id) === (status === "completed"))
+    && matches(id)
     && [id, name, historicalName(id)].join(" ").toLocaleLowerCase("pt-BR").includes(query));
   const periods = [...new Set(subjects.map(({ period }) => period))].sort((a, b) => (a || 21) - (b || 21));
 
@@ -30,9 +37,11 @@ export function HistoryScreen({ catalog, evaluation, busy, save }: Props) {
         <div className="history-summary">
           <div><strong>{evaluation.completedCount}</strong><span>Componentes concluídos</span></div>
           <h2>{evaluation.completedHours} horas concluídas</h2>
+          <div><strong>{inProgress.size}</strong><span>Em andamento</span></div>
         </div>
         <p>Marque os componentes que você concluiu. Cada alteração é salva automaticamente.</p>
-        <p className="muted">Só é possível concluir uma disciplina depois de concluir seus pré-requisitos.</p>
+        <p className="muted">Só é possível concluir ou cursar uma disciplina depois de concluir seus pré-requisitos.
+          Use "Em andamento" para as disciplinas que você está cursando neste período.</p>
       </Panel>
       <div className="history-toolbar">
         <label>Buscar disciplina
@@ -43,6 +52,7 @@ export function HistoryScreen({ catalog, evaluation, busy, save }: Props) {
           <select value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="all">Todas</option>
             <option value="completed">Concluídas</option>
+            <option value="in_progress">Em andamento</option>
             <option value="pending">Pendentes</option>
           </select>
         </label>
@@ -65,6 +75,13 @@ export function HistoryScreen({ catalog, evaluation, busy, save }: Props) {
                       <span className="history-name"><strong>{item.id}</strong> · {historicalName(item.id) || item.name}</span>
                       <small>{item.hours} h · {item.archived ? "Arquivada" : subjectKind[item.kind ?? "required"]}</small>
                     </label>
+                    {!completed.has(item.id) && (inProgress.has(item.id) || (!blocked && !item.archived)) && (
+                      <button type="button" className="text-button history-progress" aria-pressed={inProgress.has(item.id)}
+                        aria-label={(inProgress.has(item.id) ? "Remover de em andamento: " : "Marcar como em andamento: ") + item.id}
+                        disabled={busy} onClick={() => void saveInProgress(item.id, !inProgress.has(item.id))}>
+                        {inProgress.has(item.id) ? "◐ Em andamento · remover" : "Estou cursando"}
+                      </button>
+                    )}
                     {blocked && <p className="history-hint muted">{blocked}</p>}
                   </li>
                 );

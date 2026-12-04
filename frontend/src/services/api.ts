@@ -4,7 +4,7 @@ export type Subject = { id: string; name: string; hours: number; period: number;
 export type Offering = { id: string; subjectId: string; group: string; capacity: number; times: (ClassTime & { room: string })[] };
 export type Curriculum = { id: string; name: string; illustrative: boolean; subjects: Subject[]; offerings: Offering[] };
 export type Profile = { displayName: string; course: string; courseId?: string; period: number; enrollmentNumber?: string; entryTerm?: string };
-export type Evaluation = { courseId: string; illustrative: boolean; completed: string[]; unmappedCompleted: string[]; completedNames?: Record<string, string>; completedHours: number; totalHours: number; completedCount: number; availableCount: number; progress: number; subjects: Record<string, { state: 'completed' | 'available' | 'blocked' | 'unknown' | 'in_progress' | 'archived'; missing: string[] }> };
+export type Evaluation = { courseId: string; illustrative: boolean; completed: string[]; unmappedCompleted: string[]; inProgress?: string[]; completedNames?: Record<string, string>; completedHours: number; totalHours: number; completedCount: number; availableCount: number; progress: number; subjects: Record<string, { state: 'completed' | 'available' | 'blocked' | 'unknown' | 'in_progress' | 'archived'; missing: string[] }> };
 export async function api<T>(path: string, body?: unknown, method?: 'GET' | 'POST' | 'PUT' | 'DELETE', revision?: string): Promise<T> {
   const user = auth.currentUser;
   if (!user) throw new Error('Entre novamente para continuar.');

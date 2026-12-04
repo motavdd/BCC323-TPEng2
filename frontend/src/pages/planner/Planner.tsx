@@ -49,6 +49,7 @@ export function Planner({
     title,
     toggleCompleted,
     saveCompletion,
+    saveInProgress,
     savePlan,
     addOffering,
     setPlan,
@@ -117,6 +118,7 @@ export function Planner({
                 setConfirmRemoval={setConfirmRemoval}
                 busy={busy}
                 toggleCompleted={toggleCompleted}
+                setInProgress={(active) => saveInProgress(subject.id, active)}
                 go={go}
                 setChooser={setChooser}
               />
@@ -133,6 +135,7 @@ export function Planner({
                 evaluation={evaluation}
                 busy={busy}
                 save={saveCompletion}
+                saveInProgress={saveInProgress}
               />
             )}
             {(route === "plan" || route === "saved") && !planCatalog && (

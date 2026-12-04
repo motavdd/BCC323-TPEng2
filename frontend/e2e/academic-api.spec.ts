@@ -56,6 +56,27 @@ test('API usa histórico persistido, separa usuários e aplica as regras do dom�
   expect(concurrent.completed.sort()).toEqual(['BCC201', 'BCC202']);
 });
 
+test('aluno marca disciplinas em andamento e a conclusão encerra o registro', async ({ request }) => {
+  const headers = await account(request);
+  await request.put('/api/profile', { headers, data: { course: 'Ciência da Computação', period: 1 } });
+  const started = await request.put('/api/history/in-progress/BCC201', { headers });
+  expect(started.status()).toBe(200);
+  const current = await started.json();
+  expect(current.inProgress).toEqual(['BCC201']);
+  expect(current.subjects.BCC201.state).toBe('in_progress');
+  expect(current.completedHours).toBe(0);
+  expect((await request.put('/api/history/in-progress/BCC202', { headers })).status()).toBe(409);
+  expect((await (await request.get('/api/history', { headers })).json()).inProgress).toEqual(['BCC201']);
+  const done = await (await request.put('/api/history/BCC201', { headers })).json();
+  expect(done.inProgress).toEqual([]);
+  expect(done.subjects.BCC201.state).toBe('completed');
+  expect((await request.put('/api/history/in-progress/BCC201', { headers })).status()).toBe(409);
+  await request.put('/api/history/in-progress/BCC202', { headers });
+  const removed = await (await request.delete('/api/history/in-progress/BCC202', { headers })).json();
+  expect(removed.inProgress).toEqual([]);
+  expect(removed.subjects.BCC202.state).toBe('available');
+});
+
 test('coordenador agenda mudanças por semestre sem alterar o nome no histórico', async ({ request }) => {
   const host = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
   if (!/^[a-zA-Z0-9.-]+:\d{1,5}$/.test(host)) throw new Error('Use o emulador do Firestore.');

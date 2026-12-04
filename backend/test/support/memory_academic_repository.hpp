@@ -10,6 +10,7 @@ namespace bcc323::test {
 
         std::map<std::string, std::vector<std::string>> history;
         std::map<std::string, std::map<std::string, std::string>> names;
+        std::map<std::string, std::vector<std::string>> current;
         bool failHistoryWrite = false;
         std::vector<AcademicTerm> terms;
         AcademicSchedule changes;
@@ -61,6 +62,17 @@ namespace bcc323::test {
             } else {
                 names[c.uid].erase(id);
             }
+        }
+
+        std::vector<std::string> inProgress(const RequestContext& c) override {
+            return current[c.uid];
+        }
+
+        void setInProgress(const RequestContext& c, const std::string& id, bool active, const std::string&) override {
+            if (failHistoryWrite) throw AppError(503, "storage_unavailable", "Banco indisponível");
+            auto& ids = current[c.uid];
+            ids.erase(std::remove(ids.begin(), ids.end(), id), ids.end());
+            if (active) ids.push_back(id);
         }
 
         bool coordinates(const RequestContext& c, const std::string& course) override {

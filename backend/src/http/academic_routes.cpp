@@ -136,6 +136,7 @@ namespace bcc323 {
                 Json body;
                 body["completed"] = summary.completed;
                 body["unmappedCompleted"] = summary.unmappedCompleted;
+                body["inProgress"] = summary.inProgress;
                 body["completedNames"] = Json::object{};
                 for (const auto& [id, name] : summary.completedNames) body["completedNames"][id] = name;
                 return body;
@@ -146,6 +147,13 @@ namespace bcc323 {
         ([](const crow::request& request, const std::string& id) {
             return handle(request, [&](const RequestContext& context, AcademicService& service) {
                 return toJson(service.setCompleted(context, id, request.method == crow::HTTPMethod::PUT));
+            });
+        });
+
+        CROW_ROUTE(app, "/api/history/in-progress/<string>").methods(crow::HTTPMethod::PUT, crow::HTTPMethod::DELETE)
+        ([](const crow::request& request, const std::string& id) {
+            return handle(request, [&](const RequestContext& context, AcademicService& service) {
+                return toJson(service.setInProgress(context, id, request.method == crow::HTTPMethod::PUT));
             });
         });
 

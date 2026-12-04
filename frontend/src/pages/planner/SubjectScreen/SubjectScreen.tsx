@@ -12,6 +12,7 @@ type Props = {
   setConfirmRemoval: (value: boolean) => void;
   busy: boolean;
   toggleCompleted: () => Promise<void>;
+  setInProgress: (active: boolean) => Promise<void>;
   go: (route: string) => void;
   setChooser: (value: boolean) => void;
 };
@@ -25,10 +26,12 @@ export function SubjectScreen({
   setConfirmRemoval,
   busy,
   toggleCompleted,
+  setInProgress,
   go,
   setChooser,
 }: Props) {
   const blocked = completionBlock(subject, { [subject.id]: state }, catalog, completed);
+  const inProgress = state.state === "in_progress";
   return (
     <>
       {confirmRemoval ? (
@@ -98,11 +101,14 @@ export function SubjectScreen({
             <h2>
               {state.state === "completed"
                 ? "Conclusão registrada"
-                : "Você já concluiu esta disciplina?"}
+                : inProgress
+                  ? "Você está cursando esta disciplina"
+                  : "Você já concluiu esta disciplina?"}
             </h2>
             <p>
               Ao registrar a conclusão, o histórico e o total de horas serão
               atualizados.
+              {inProgress && " Ao concluir, ela sai de \"Em andamento\"."}
             </p>
             {blocked && <p className="muted">{blocked}</p>}
             <div className="actions">
@@ -111,6 +117,16 @@ export function SubjectScreen({
                   ? "Remover conclusão"
                   : "Marcar como concluída"}
               </button>
+              {state.state !== "completed" && (
+                <button
+                  className="secondary"
+                  aria-pressed={inProgress}
+                  disabled={busy || (!inProgress && (state.state === "archived" || !!blocked))}
+                  onClick={() => void setInProgress(!inProgress)}
+                >
+                  {inProgress ? "Remover de em andamento" : "Marcar como em andamento"}
+                </button>
+              )}
               <button
                 className="secondary"
                 disabled={state.state !== "available"}
