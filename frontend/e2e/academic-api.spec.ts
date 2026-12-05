@@ -40,7 +40,22 @@ test('API usa histórico persistido, separa usuários e aplica as regras do dom�
   expect((await (await request.put('/api/history/BCC201', { headers: first })).json()).completedCount).toBe(1);
   expect((await (await request.get('/api/academic/summary', { headers: second })).json()).completedCount).toBe(0);
   expect((await request.put('/api/history/not-in-course', { headers: first })).status()).toBe(404);
-  await request.put('/api/history/BCC202', { headers: first });
+  // Só se conclui uma disciplina com os pré-requisitos concluídos.
+  // BCC203 exige BCC202, que ainda está pendente.
+  const blocked = await request.put('/api/history/BCC203', {
+    headers: first
+  });
+  expect(blocked.status()).toBe(409);
+  expect((await blocked.json()).error.code)
+    .toBe('prerequisites_missing');
+
+  expect((await (await request.get('/api/history', {
+    headers: first
+  })).json()).completed).toEqual(['BCC201']);
+
+  expect((await request.put('/api/history/BCC202', {
+    headers: first
+  })).status()).toBe(200);
   const removed = await (await request.delete('/api/history/BCC201', { headers: first })).json();
   expect(removed.completed).toEqual(['BCC202']);
   expect(removed.completedHours).toBe(90);
@@ -50,10 +65,10 @@ test('API usa histórico persistido, separa usuários e aplica as regras do dom�
   expect(final.subjects.BCC202.state).toBe('blocked');
   await Promise.all([
     request.put('/api/history/BCC201', { headers: first }).then(r => expect(r.ok()).toBeTruthy()),
-    request.put('/api/history/BCC202', { headers: first }).then(r => expect(r.ok()).toBeTruthy()),
+    request.put('/api/history/BCC265', { headers: first }).then(r => expect(r.ok()).toBeTruthy()),
   ]);
   const concurrent = await (await request.get('/api/history', { headers: first })).json();
-  expect(concurrent.completed.sort()).toEqual(['BCC201', 'BCC202']);
+  expect(concurrent.completed.sort()).toEqual(['BCC201', 'BCC265']);
 });
 
 test('aluno marca disciplinas em andamento e a conclusão encerra o registro', async ({ request }) => {
