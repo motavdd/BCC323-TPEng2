@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { requestPasswordReset } from '../../services/passwordRecovery';
 import { Access } from './Access';
 
+vi.mock('../../services/passwordRecovery', () => ({ requestPasswordReset: vi.fn() }));
 vi.mock('firebase/auth', () => ({ signInWithEmailAndPassword: vi.fn() }));
 vi.mock('../../services/firebase', () => ({ auth: { name: 'auth-de-teste' } }));
 
@@ -16,7 +18,7 @@ function entrar(email = 'aluno@ufop.edu.br', senha = 'senha123') {
 }
 
 describe('Access (tela de login)', () => {
-  beforeEach(() => signIn.mockReset());
+  beforeEach(() => { signIn.mockReset(); vi.mocked(requestPasswordReset).mockReset(); });
 
   it('mostra os campos de e-mail e senha ligados aos seus rótulos', () => {
     render(<Access onCreateAccount={vi.fn()} />);
@@ -78,5 +80,52 @@ describe('Access (tela de login)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Primeiro acesso? Criar conta' }));
     expect(onCreateAccount).toHaveBeenCalledOnce();
     expect(signIn).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('recuperação na tela de acesso', () => {
+  beforeEach(() => { vi.mocked(requestPasswordReset).mockReset(); });
+
+  it('preserva o e-mail e permite voltar sem exigir senha', async () => {
+    render(<Access onCreateAccount={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'aluno@ufop.edu.br' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Esqueci minha senha' }));
+    expect(screen.getByRole('heading', { name: 'Recuperar senha' })).toBeInTheDocument();
+    expect(screen.getByLabelText('E-mail')).toHaveValue('aluno@ufop.edu.br');
+    expect(screen.queryByLabelText('Senha')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar link de recuperação' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Se houver uma conta');
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar para entrar' }));
+    expect(screen.getByLabelText('E-mail')).toHaveValue('aluno@ufop.edu.br');
+    expect(screen.getByLabelText('Senha')).toHaveValue('');
+  });
+
+  it('bloqueia envios repetidos e navegação enquanto aguarda', async () => {
+    let finish: () => void = () => {};
+    vi.mocked(requestPasswordReset).mockImplementation(() => new Promise<void>((resolve) => { finish = resolve; }));
+    render(<Access onCreateAccount={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Esqueci minha senha' }));
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'aluno@ufop.edu.br' } });
+    const button = screen.getByRole('button', { name: 'Enviar link de recuperação' });
+    fireEvent.submit(button.closest('form')!);
+    fireEvent.submit(button.closest('form')!);
+    expect(requestPasswordReset).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Enviando…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Voltar para entrar' })).toBeDisabled();
+    finish();
+    expect(await screen.findByRole('status')).toBeInTheDocument();
+  });
+
+  it('mostra erro de conexão e permite tentar novamente', async () => {
+    vi.mocked(requestPasswordReset).mockRejectedValueOnce({ code: 'auth/network-request-failed' }).mockResolvedValueOnce();
+    render(<Access onCreateAccount={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Esqueci minha senha' }));
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'aluno@ufop.edu.br' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar link de recuperação' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Confira sua conexão');
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar link de recuperação' }));
+    expect(await screen.findByRole('status')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 });
