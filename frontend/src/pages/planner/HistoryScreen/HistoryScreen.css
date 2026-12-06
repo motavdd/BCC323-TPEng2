@@ -1,0 +1,12 @@
+.history-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.history-summary { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+.history-summary div { display: grid; gap: .25rem; }
+.history-summary strong { color: var(--wine); font-size: 1.5rem; }
+.history-summary span { color: var(--muted); font-size: .85rem; }
+@media (max-width: 550px) { .history-toolbar { grid-template-columns: 1fr; } }
