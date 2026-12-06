@@ -26,7 +26,7 @@ it('exige confirmação da prévia antes de salvar e permite cancelar', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Cancelar importação' }));
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
 });
-it('salva só dados acadêmicos, preserva tentativas e deixa cursando desmarcado', async () => {
+it('salva só dados acadêmicos, preserva tentativas e não exibe caixas de seleção', async () => {
   const onApply = vi.fn().mockResolvedValue({ applied: [], issues: [] });
   render(<TranscriptPanel userId="student" catalog={catalog} busy={false} onApply={onApply} />);
   await waitFor(() => expect(screen.getByLabelText('Importar histórico PDF')).not.toBeDisabled());
@@ -35,7 +35,7 @@ it('salva só dados acadêmicos, preserva tentativas e deixa cursando desmarcado
   await screen.findByText('Histórico salvo. Você já pode atualizar o planejamento.');
   expect(transcriptStorage.save).toHaveBeenCalledWith('student', 'course', transcript);
   expect(screen.getAllByRole('table')).toHaveLength(3);
-  expect(screen.getByRole('checkbox', { name: /Também marcar/ })).not.toBeChecked();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Atualizar planejamento' }));
   await waitFor(() => expect(onApply).toHaveBeenCalledWith(transcript, false));
 });

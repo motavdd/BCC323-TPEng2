@@ -12,6 +12,7 @@ type Props = {
   onApply: (transcript: Transcript, includeInProgress: boolean) => Promise<ImportResult>;
 };
 const format = (number: number | null) => number === null ? '—' : number.toLocaleString('pt-BR');
+const score = (number: number | null) => number === null ? '—' : number.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
 export default function TranscriptPanel({ userId, catalog, busy, onApply }: Props) {
   const [saved, setSaved] = useState<{ courseId: string; transcript: Transcript } | null>(null);
@@ -23,8 +24,8 @@ export default function TranscriptPanel({ userId, catalog, busy, onApply }: Prop
   const [result, setResult] = useState<ImportResult>();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
-  const [includeInProgress, setIncludeInProgress] = useState(false);
   const pending = useRef(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const transcript = preview ?? saved?.transcript;
   const disabled = busy || working || loading;
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function TranscriptPanel({ userId, catalog, busy, onApply }: Prop
     if (!file) return;
     await perform(async () => {
       const value = await readTranscript(file);
-      setPreview(value); setIncludeInProgress(false); setSearch(''); setFilter('all');
+      setPreview(value); setSearch(''); setFilter('all');
     });
   }
 
@@ -67,9 +68,14 @@ export default function TranscriptPanel({ userId, catalog, busy, onApply }: Prop
     <Panel>
       <div className="transcript-heading">
         <div><h2>Histórico escolar por semestre</h2><p>Importe o PDF textual da UFOP para consultar todas as tentativas.</p></div>
-        <label className="transcript-upload">{transcript ? 'Importar outro PDF' : 'Importar histórico PDF'}
-          <input type="file" accept="application/pdf,.pdf" disabled={disabled} onChange={(event) => void selectFile(event)} />
-        </label>
+        <div className="transcript-upload">
+          <button type="button" disabled={disabled} onClick={() => fileInput.current?.click()}>
+            {transcript ? 'Importar outro PDF' : 'Importar histórico PDF'}
+          </button>
+          <input ref={fileInput} hidden style={{ display: "none" }} type="file" accept="application/pdf,.pdf"
+            aria-label={transcript ? 'Importar outro PDF' : 'Importar histórico PDF'}
+            disabled={disabled} onChange={(event) => void selectFile(event)} />
+        </div>
       </div>
       <p className="muted">O PDF é lido no navegador. Só os registros acadêmicos são salvos na sua conta; o arquivo e os dados pessoais do cabeçalho não são enviados.</p>
       {loading && <p role="status">Carregando histórico importado…</p>}
@@ -87,10 +93,11 @@ export default function TranscriptPanel({ userId, catalog, busy, onApply }: Prop
               setSaved({ courseId: catalog.id, transcript: preview }); setPreview(undefined);
               setNotice('Histórico salvo. Você já pode atualizar o planejamento.');
             })}>Salvar histórico importado</button>
-            <button className="secondary" disabled={disabled} onClick={() => { setPreview(undefined); setError(''); setIncludeInProgress(false); }}>Cancelar importação</button>
+            <button className="secondary" disabled={disabled} onClick={() => { setPreview(undefined); setError(''); }}>Cancelar importação</button>
           </div>
         </div>}
         <div className="transcript-stats">
+          <div><strong>{transcript.overallCoefficient == null ? '—' : score(transcript.overallCoefficient)}</strong><span>Coeficiente geral no documento</span></div>
           <div><strong>{transcript.entries.length}</strong><span>Registros / tentativas</span></div>
           <div><strong>{approved.size}</strong><span>Componentes com aprovação / dispensa</span></div>
           <div><strong>{terms.length}</strong><span>Semestres no documento</span></div>
@@ -108,13 +115,13 @@ export default function TranscriptPanel({ userId, catalog, busy, onApply }: Prop
         </div>
         <p className="muted">{entries.length} registros encontrados</p>
         {terms.filter((term) => entries.some((row) => row.term === term)).map((term) => <section key={term} className="transcript-semester">
-          <h3>{term} {transcript.coefficients[term] !== undefined && <small>Coeficiente semestral: {format(transcript.coefficients[term])}</small>}</h3>
+          <h3>{term} {transcript.coefficients[term] !== undefined && <small>Coeficiente semestral: {score(transcript.coefficients[term])}</small>}</h3>
           <div className="transcript-table-scroll" tabIndex={0} role="region" aria-label={'Disciplinas de ' + term}>
             <table className="transcript-table"><caption>Disciplinas cursadas em {term}</caption>
               <thead><tr><th scope="col">Código</th><th scope="col">Disciplina</th><th scope="col">CH / extensão</th><th scope="col">Nota</th><th scope="col">Faltas / aulas</th><th scope="col">Situação</th></tr></thead>
               <tbody>{entries.filter((row) => row.term === term).map((row) => <tr key={row.code}>
                 <th scope="row">{row.code}</th><td>{row.name}</td><td>{row.hours} / {row.extensionHours} h</td>
-                <td>{format(row.grade)}</td><td>{format(row.absences)} / {format(row.classHours)}</td>
+                <td>{score(row.grade)}</td><td>{format(row.absences)} / {format(row.classHours)}</td>
                 <td><span className={'transcript-status ' + (approvedStatus.has(row.status) ? 'approved' : row.status === 'CS' ? 'current' : 'other')}>{row.status} · {transcriptStatus[row.status]}</span></td>
               </tr>)}</tbody>
             </table>
@@ -124,18 +131,14 @@ export default function TranscriptPanel({ userId, catalog, busy, onApply }: Prop
         {!preview && saved && <div className="transcript-apply">
           <h3>Atualizar o planejamento a partir deste histórico</h3>
           <p>Adiciona aprovações compatíveis com a matriz, sem apagar marcações anteriores. Os pré-requisitos continuam sendo validados pela API; bloqueios serão informados.</p>
-          {transcript.entries.some((row) => row.term === terms[0] && row.status === 'CS') && <label className="transcript-check">
-            <input type="checkbox" checked={includeInProgress} disabled={disabled || !!wrongCourse} onChange={(event) => setIncludeInProgress(event.target.checked)} />
-            Também marcar como em andamento as disciplinas “CS” de {terms[0]}. Confirmo que ainda estou cursando essas disciplinas.
-          </label>}
           <div className="actions">
             <button disabled={disabled || !!wrongCourse} onClick={() => void perform(async () => {
-              const value = await onApply(transcript, includeInProgress);
+              const value = await onApply(transcript, false);
               setResult(value); setNotice(`${value.applied.length} marcações adicionadas ao planejamento.`);
             })}>Atualizar planejamento</button>
             <button className="secondary" disabled={disabled} onClick={() => {
               if (window.confirm('Remover a cópia do histórico importado? As conclusões do planejamento serão mantidas.')) void perform(async () => {
-                await transcriptStorage.remove(userId); setSaved(null); setIncludeInProgress(false); setNotice('Histórico importado removido.');
+                await transcriptStorage.remove(userId); setSaved(null); setNotice('Histórico importado removido.');
               });
             }}>Remover histórico importado</button>
           </div>

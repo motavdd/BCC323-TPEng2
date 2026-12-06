@@ -51,3 +51,12 @@ describe('histórico UFOP', () => {
     expect(JSON.stringify(cleaned)).not.toContain('cpf');
   });
 });
+
+
+it('lê o coeficiente geral separadamente da média e permite históricos antigos sem ele', () => {
+  const value = parseTranscriptLines([...lines, '3300 OBR: 120 TOTAL: 120 TOTAL VÁLIDO: 120 7.5 6.2']);
+  expect(value.overallCoefficient).toBe(6.2);
+  expect(value.coefficients['2023/2']).toBe(7.5);
+  expect(parseTranscriptLines(lines).overallCoefficient).toBeNull();
+  expect(() => validateTranscript({ ...value, overallCoefficient: 12 })).toThrow('Coeficiente geral inválido');
+});
