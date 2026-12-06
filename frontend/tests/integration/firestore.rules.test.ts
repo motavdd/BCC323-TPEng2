@@ -84,6 +84,24 @@ describe('Regras Firestore', () => {
       await assertFails(deleteDoc(doc(other, path)));
     });
   }
+  it('isola o histórico importado e limita tamanho, campos e confirmação de e-mail', async () => {
+    const db = env.authenticatedContext('aluno-1', institutional).firestore();
+    const other = env.authenticatedContext('aluno-2', institutional).firestore();
+    const pending = env.authenticatedContext('aluno-1', { ...institutional, email_verified: false }).firestore();
+    const path = 'users/aluno-1/transcripts/current';
+    const data = { courseId: 'computacao', payload: '{"version":1,"entries":[]}', updatedAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db, path), data));
+    await assertSucceeds(getDoc(doc(db, path)));
+    await assertFails(getDoc(doc(other, path)));
+    await assertFails(setDoc(doc(other, path), data));
+    await assertFails(deleteDoc(doc(other, path)));
+    await assertFails(getDoc(doc(pending, path)));
+    await assertFails(setDoc(doc(pending, path), data));
+    await assertFails(setDoc(doc(db, path), { ...data, payload: 'a'.repeat(200001) }));
+    await assertFails(setDoc(doc(db, path), { ...data, pdf: 'arquivo' }));
+    await assertFails(setDoc(doc(db, 'users/aluno-1/transcripts/other'), data));
+    await assertSucceeds(deleteDoc(doc(db, path)));
+  });
   it('salva e recupera o plano apenas para o dono', async () => {
     const db = env.authenticatedContext('aluno-1', institutional).firestore();
     const ref = doc(db, 'users/aluno-1/plans/next');

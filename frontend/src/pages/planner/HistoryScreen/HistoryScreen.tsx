@@ -1,11 +1,17 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { Curriculum, Evaluation } from "../../../services/api";
 import { Panel } from "../../../components/Panel/Panel";
 import { periodLabel, subjectKind } from "../constants";
 import { completionBlock } from "../../../utils/history";
 import "./HistoryScreen.css";
 
+import type { Transcript } from "../../../features/transcript/transcript";
+import type { ImportResult } from "../../../features/transcript/applyTranscript";
+const TranscriptPanel = lazy(() => import("../../../features/transcript/TranscriptPanel"));
+
 type Props = {
+  userId?: string;
+  importHistory?: (transcript: Transcript, includeInProgress: boolean) => Promise<ImportResult>;
   catalog: Curriculum;
   evaluation: Evaluation;
   busy: boolean;
@@ -13,7 +19,7 @@ type Props = {
   saveInProgress: (id: string, active: boolean) => Promise<void>;
 };
 
-export function HistoryScreen({ catalog, evaluation, busy, save, saveInProgress }: Props) {
+export function HistoryScreen({ catalog, evaluation, busy, save, saveInProgress, userId, importHistory }: Props) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const query = search.trim().toLocaleLowerCase("pt-BR");
@@ -33,12 +39,16 @@ export function HistoryScreen({ catalog, evaluation, busy, save, saveInProgress 
 
   return (
     <>
+      {userId && importHistory && <Suspense fallback={<p>Carregando importação…</p>}>
+        <TranscriptPanel key={userId + catalog.id} userId={userId} catalog={catalog} busy={busy} onApply={importHistory} />
+      </Suspense>}
       <Panel>
         <div className="history-summary">
           <div><strong>{evaluation.completedCount}</strong><span>Componentes concluídos</span></div>
           <h2>{evaluation.completedHours} horas concluídas</h2>
           <div><strong>{inProgress.size}</strong><span>Em andamento</span></div>
         </div>
+        <h2>Acompanhamento na matriz</h2>
         <p>Marque os componentes que você concluiu. Cada alteração é salva automaticamente.</p>
         <p className="muted">Só é possível concluir ou cursar uma disciplina depois de concluir seus pré-requisitos.
           Use "Em andamento" para as disciplinas que você está cursando neste período.</p>
