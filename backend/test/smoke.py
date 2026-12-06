@@ -2,6 +2,8 @@
 import json
 import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.client import HTTPConnection
+from urllib.parse import urlsplit
 import os
 from pathlib import Path
 import socket
@@ -97,6 +99,19 @@ class ApiSmokeTest(unittest.TestCase):
             "email": "student@aluno.ufop.edu.br", "email_verified": True,
         }) + "."
         return {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+
+    def test_keep_alive_after_method_not_allowed(self):
+        url = urlsplit(self.base_url)
+        connection = HTTPConnection(url.hostname, url.port, timeout=3)
+        self.addCleanup(connection.close)
+        connection.request("POST", "/api/profile", headers=self.demo_headers())
+        response = connection.getresponse()
+        self.assertEqual(response.status, 405)
+        self.assertEqual(json.loads(response.read())["error"]["code"], "method_not_allowed")
+        connection.request("GET", "/api/academic/summary")
+        response = connection.getresponse()
+        self.assertEqual(response.status, 401)
+        self.assertEqual(json.loads(response.read())["error"]["code"], "unauthenticated")
 
     def test_health_returns_json(self):
         with urlopen(self.base_url + "/api/health", timeout=2) as response:

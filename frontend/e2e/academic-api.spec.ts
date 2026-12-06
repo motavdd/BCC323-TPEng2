@@ -144,6 +144,10 @@ test('coordenador agenda mudanças por semestre sem alterar o nome no histórico
     const applied = await request.post(url, { headers: coordinator, data: change });
     expect(applied.ok()).toBeTruthy();
     expect(await applied.json()).toEqual({ term: current.id, effectiveDate: today });
+    const notifiedCourse = await (await request.get(firestore + coursePath, { headers: admin })).json();
+    expect(notifiedCourse.fields.scheduleUpdatedAt.timestampValue).toBeTruthy();
+    expect(notifiedCourse.fields.subjects).toEqual(fields.subjects);
+    expect(notifiedCourse.fields.offerings).toEqual(fields.offerings);
 
     const rename = { type: 'subject', id: 'BCC201', name: 'Fundamentos de Programação', hours: 90, period: 1, prerequisites: [] };
     const rejected = await request.post(url, { headers: coordinator, data: { ...rename, term: current.id } });
@@ -170,5 +174,41 @@ test('coordenador agenda mudanças por semestre sem alterar o nome no histórico
     } else {
       await request.delete(firestore + calendar, { headers: admin });
     }
+  }
+});
+
+
+test('API grava nomes de 160 bytes, enquanto o aluno não grava histórico diretamente', async ({ request }) => {
+  const host = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+  if (!/^[a-zA-Z0-9.-]+:\d{1,5}$/.test(host)) throw new Error('Use o emulador do Firestore.');
+  const firestore = `http://${host}/v1/projects/demo-bcc323/databases/(default)/documents`;
+  const admin = { Authorization: 'Bearer owner' };
+  const course = `long-name-${Date.now()}`;
+  const headers = await account(request);
+  const { uid } = await (await request.get('/api/me', { headers })).json();
+  const name = 'A'.repeat(160);
+  const fixture = await (await request.get(firestore + '/courses/computacao-exemplo', { headers: admin })).json();
+  const fields = fixture.fields;
+  const subject = fields.subjects.arrayValue.values.find(
+    (item: { mapValue: { fields: { id: { stringValue: string } } } }) => item.mapValue.fields.id.stringValue === 'BCC201');
+  subject.mapValue.fields.name = { stringValue: name };
+  try {
+    expect((await request.patch(`${firestore}/courses/${course}`, { headers: admin, data: { fields } })).ok()).toBeTruthy();
+    expect((await request.put('/api/profile', {
+      headers, data: { course: 'Ciência da Computação', courseId: course, period: 1 },
+    })).ok()).toBeTruthy();
+    for (const collection of ['completedCourses', 'inProgressCourses']) {
+      expect((await request.patch(`${firestore}/users/${uid}/${collection}/BCC201`, {
+        headers, data: { fields: { subjectName: { stringValue: name } } },
+      })).status()).toBe(403);
+    }
+    expect((await request.put('/api/history/in-progress/BCC201', { headers })).status()).toBe(200);
+    expect((await request.put('/api/history/BCC201', { headers })).status()).toBe(200);
+    const history = await (await request.get('/api/history', { headers })).json();
+    expect(history.completedNames.BCC201).toBe(name);
+    expect(history.inProgress).toEqual([]);
+    expect((await request.delete('/api/history/BCC201', { headers })).status()).toBe(200);
+  } finally {
+    await request.delete(`${firestore}/courses/${course}`, { headers: admin });
   }
 });
