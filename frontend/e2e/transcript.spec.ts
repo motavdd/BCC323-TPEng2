@@ -11,7 +11,6 @@ function examplePdf() {
     '2023/2 XYZ999 - Componente externo 30/0 AP',
     '2024/1 BCC321 - Banco de Dados I 60/0 CS',
     'COEFICIENTE RENDIMENTO SEMESTRAL 2023/2: 8.0',
-    '3300 OBR: 180 TOTAL: 180 TOTAL VALIDO: 180 7.5 6.5',
   ];
   const stream = lines.map((line, index) => `BT /F1 10 Tf 30 ${750 - index * 25} Td (${line}) Tj ET`).join('\n');
   const objects = [
@@ -39,20 +38,15 @@ test('importa histórico, preserva tentativas, atualiza planejamento e recupera 
   await page.getByLabel('Senha', { exact: true }).fill('senha12345');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await page.getByRole('link', { name: 'Histórico', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Importar histórico PDF', exact: true })).toBeEnabled();
-  const chooserPromise = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Importar histórico PDF', exact: true }).click();
-  const chooser = await chooserPromise;
-  await chooser.setFiles({ name: 'historico-exemplo.pdf', mimeType: 'application/pdf', buffer: examplePdf() });
+  await expect(page.getByLabel('Importar histórico PDF')).toBeEnabled();
+  await page.getByLabel('Importar histórico PDF').setInputFiles({ name: 'historico-exemplo.pdf', mimeType: 'application/pdf', buffer: examplePdf() });
   await expect(page.getByRole('heading', { name: 'Prévia da importação' })).toBeVisible();
   await expect(page.getByText('5 registros encontrados', { exact: true })).toBeVisible();
-  await expect(page.getByText('Coeficiente geral no documento')).toBeVisible();
-  await expect(page.getByText('6,5', { exact: true })).toBeVisible();
   await expect(page.getByText('RN · Reprovado por nota', { exact: true })).toBeVisible();
   await expect(page.getByText(/Sem correspondência na matriz: XYZ999/)).toBeVisible();
   await page.getByRole('button', { name: 'Salvar histórico importado' }).click();
   await expect(page.getByText('Histórico salvo. Você já pode atualizar o planejamento.')).toBeVisible();
-  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: /Também marcar como em andamento/ })).not.toBeChecked();
   await page.getByRole('button', { name: 'Atualizar planejamento', exact: true }).click();
   await expect(page.getByText('2 marcações adicionadas ao planejamento.')).toBeVisible();
   const current = await (await request.get('/api/history', { headers })).json();

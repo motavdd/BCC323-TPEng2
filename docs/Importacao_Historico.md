@@ -20,17 +20,11 @@ As tentativas importadas ficam preservadas mesmo quando não podem ser aplicadas
 à matriz. Reaplicar ignora conclusões já existentes. Uma falha de gravação
 interrompe a sequência e pede recarregamento antes de tentar novamente.
 
-A tela de histórico é de consulta: não exibe caixas de seleção nem marcações
-manuais. “CS” permanece como situação do documento e não altera automaticamente
-as disciplinas em andamento do planejamento. Importar um novo PDF substitui a cópia acadêmica depois da
+“CS” só é aplicado após confirmação explícita, e apenas para o último semestre
+no documento. Um histórico antigo não comprova que a disciplina continua em
+andamento hoje. Importar um novo PDF substitui a cópia acadêmica depois da
 confirmação. Remover essa cópia mantém as marcações do planejamento.
 
 Publique as regras de `firebase/firestore.rules` antes do frontend desta versão.
 Não há alteração de contrato no backend. Este incremento parte da Develop revisada e é independente
 do patch de recuperação de senha.
-
-As importações usam botões que abrem o seletor de arquivos. O coeficiente geral
-é lido do resumo do PDF, separadamente da média e dos coeficientes semestrais.
-Se não estiver no documento, aparece “—”, sem cálculo estimado. Históricos
-salvos antes desta versão continuam disponíveis; reimporte o PDF para preencher
-o coeficiente geral.

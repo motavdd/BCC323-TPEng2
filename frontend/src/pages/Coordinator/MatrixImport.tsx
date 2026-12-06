@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { Curriculum } from "../../services/api";
 import { message } from "../../utils/errors";
 import { subjectKind } from "../planner/constants";
@@ -24,7 +24,6 @@ export function MatrixImport({ catalog, busy, error, onPublish, onClose }: Props
   const [localError, setLocalError] = useState("");
   const [selected, setSelected] = useState(0);
   const row = draft[selected];
-  const fileInput = useRef<HTMLInputElement>(null);
 
   async function read(file: File) {
     setReading(true);
@@ -73,14 +72,13 @@ export function MatrixImport({ catalog, busy, error, onPublish, onClose }: Props
   return <form className="panel coordinator-form matrix-import" onSubmit={submit} noValidate>
     <h2>Importar matriz curricular</h2>
     <fieldset disabled={busy || reading}>
-      <button type="button" onClick={() => fileInput.current?.click()}>
-        {filename ? "Importar outro arquivo" : "Importar PDF ou CSV"}
-      </button>
-        <input ref={fileInput} hidden style={{ display: "none" }} aria-label="Arquivo da matriz" type="file" accept=".pdf,.csv" onChange={(event) => {
+      <label>Arquivo da matriz
+        <input type="file" accept=".pdf,.csv" onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
           if (file) void read(file);
         }} />
+      </label>
       <p className="muted">Use um PDF textual da PROGRAD ou um CSV no formato do modelo.</p>
       <a download="modelo-matriz.csv" href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}>Baixar modelo CSV</a>
       {reading && <p role="status">Lendo arquivo…</p>}
