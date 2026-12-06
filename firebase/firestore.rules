@@ -47,31 +47,13 @@ service cloud.firestore {
 
       match /completedCourses/{courseId} {
         allow get, list: if verifiedOwner(userId);
-        allow update: if verifiedOwner(userId)
-          && !('subjectName' in resource.data)
-          && request.resource.data.keys().hasOnly(['completedAt'])
-          && request.resource.data.completedAt is timestamp;
-        allow create: if verifiedOwner(userId)
-          && request.resource.data.keys().hasOnly(['completedAt', 'subjectName'])
-          && request.resource.data.completedAt is timestamp
-          && (!('subjectName' in request.resource.data)
-              || (request.resource.data.subjectName is string
-                  && request.resource.data.subjectName.size() > 0
-                  && request.resource.data.subjectName.size() <= 100));
-        allow delete: if verifiedOwner(userId);
+        // O histórico é validado e gravado exclusivamente pela API.
+        allow write: if false;
       }
 
-      // Disciplinas que o aluno está cursando (#105). Só criar e apagar; sem edição.
       match /inProgressCourses/{courseId} {
         allow get, list: if verifiedOwner(userId);
-        allow create: if verifiedOwner(userId)
-          && request.resource.data.keys().hasOnly(['startedAt', 'subjectName'])
-          && request.resource.data.startedAt is timestamp
-          && request.resource.data.subjectName is string
-          && request.resource.data.subjectName.size() > 0
-          && request.resource.data.subjectName.size() <= 160;
-        allow update: if false;
-        allow delete: if verifiedOwner(userId);
+        allow write: if false;
       }
 
       // O Firestore valida a estrutura do plano. O planejador usa o catálogo

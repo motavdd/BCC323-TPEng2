@@ -12,7 +12,7 @@ namespace bcc323 {
                                    const crow::json::wvalue* body = nullptr, bool allowMissing = false,
                                    bool metadata = false);
         std::string write(const RequestContext&, const std::string& path, const crow::json::wvalue& fields,
-                          const std::string& timestampField, bool createOnly = false, const std::string& revision = {});
+                          const std::string& timestampField, bool createOnly = false, const std::string& revision = {}, const std::string& notifyCourse = {});
         std::vector<crow::json::wvalue> list(const RequestContext&, const std::string& path);
 
     public:

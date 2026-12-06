@@ -65,26 +65,25 @@ describe('Regras Firestore', () => {
     await assertFails(getDoc(doc(student, path, 'schedules/catalog')));
     await assertFails(setDoc(doc(coordinator, path, 'schedules/catalog'), { changes: [] }));
   });
-  it('preserva o nome da disciplina registrado no histórico', async () => {
-    const db = env.authenticatedContext('aluno-1', institutional).firestore();
-    const ref = doc(db, 'users/aluno-1/completedCourses/BCC201');
-    await assertSucceeds(setDoc(ref, { subjectName: 'Nome original', completedAt: serverTimestamp() }));
-    await assertFails(setDoc(ref, { subjectName: 'Nome novo', completedAt: serverTimestamp() }));
-    await assertFails(setDoc(ref, { completedAt: serverTimestamp() }));
-  });
-  it('registra disciplinas em andamento apenas para o dono, sem edição', async () => {
-    const db = env.authenticatedContext('aluno-1', institutional).firestore();
-    const other = env.authenticatedContext('aluno-2', institutional).firestore();
-    const ref = doc(db, 'users/aluno-1/inProgressCourses/BCC201');
-    await assertFails(setDoc(ref, { startedAt: serverTimestamp() }));
-    await assertFails(setDoc(ref, { subjectName: 'Programação', startedAt: serverTimestamp(), grade: 10 }));
-    await assertSucceeds(setDoc(ref, { subjectName: 'Programação', startedAt: serverTimestamp() }));
-    await assertFails(setDoc(ref, { subjectName: 'Outro nome', startedAt: serverTimestamp() }));
-    await assertSucceeds(getDoc(ref));
-    await assertFails(getDoc(doc(other, 'users/aluno-1/inProgressCourses/BCC201')));
-    await assertFails(deleteDoc(doc(other, 'users/aluno-1/inProgressCourses/BCC201')));
-    await assertSucceeds(deleteDoc(ref));
-  });
+  for (const collection of ['completedCourses', 'inProgressCourses']) {
+    it(`reserva a escrita em ${collection} para a API e mantém leitura privada`, async () => {
+      const path = `users/aluno-1/${collection}/BCC201`;
+      const db = env.authenticatedContext('aluno-1', institutional).firestore();
+      const other = env.authenticatedContext('aluno-2', institutional).firestore();
+      const fields = collection === 'completedCourses'
+        ? { subjectName: 'A'.repeat(160), completedAt: serverTimestamp() }
+        : { subjectName: 'A'.repeat(160), startedAt: serverTimestamp() };
+      await assertFails(setDoc(doc(db, path), fields));
+      await env.withSecurityRulesDisabled(async (context) => {
+        await setDoc(doc(context.firestore(), path), fields);
+      });
+      await assertSucceeds(getDoc(doc(db, path)));
+      await assertFails(setDoc(doc(db, path), fields));
+      await assertFails(deleteDoc(doc(db, path)));
+      await assertFails(getDoc(doc(other, path)));
+      await assertFails(deleteDoc(doc(other, path)));
+    });
+  }
   it('salva e recupera o plano apenas para o dono', async () => {
     const db = env.authenticatedContext('aluno-1', institutional).firestore();
     const ref = doc(db, 'users/aluno-1/plans/next');

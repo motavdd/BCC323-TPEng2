@@ -395,7 +395,7 @@ namespace bcc323 {
     }
 
     std::string FirestoreRepository::write(const RequestContext& context, const std::string& path, const Json& fields,
-                                           const std::string& timestampField, bool createOnly, const std::string& revision) {
+                                           const std::string& timestampField, bool createOnly, const std::string& revision, const std::string& notifyCourse) {
         const auto plain = crow::json::load(fields.dump());
         Json commit, write;
         write["update"]["name"] = documentName_ + "/" + path;
@@ -419,6 +419,17 @@ namespace bcc323 {
             write["updateTransforms"] = std::move(transforms);
         }
         std::vector<Json> writes; writes.push_back(std::move(write)); 
+        if (!notifyCourse.empty()) {
+            Json notification, transform;
+            notification["transform"]["document"] = documentName_ + "/courses/" + segment(notifyCourse);
+            transform["fieldPath"] = "scheduleUpdatedAt";
+            transform["setToServerValue"] = "REQUEST_TIME";
+            std::vector<Json> transforms;
+            transforms.push_back(std::move(transform));
+            notification["transform"]["fieldTransforms"] = std::move(transforms);
+            // Mesmo commit: nenhuma atualização da agenda fica sem notificação.
+            writes.push_back(std::move(notification));
+        }
         commit["writes"] = std::move(writes);
         const auto response = request(context, "POST", documents_ + ":commit", &commit);
         if (!revision.empty()) {
@@ -557,18 +568,25 @@ namespace bcc323 {
     }
     void FirestoreRepository::setCompleted(const RequestContext& context, const std::string& id, bool done,
                                            const std::string& subjectName) {
+        if (!context.emailVerified) {
+            throw AppError(403, "unverified_email", "Confirme seu e-mail institucional para continuar.");
+        }
+        if (done && (subjectName.empty() || subjectName.size() > 160)) {
+            throw AppError(400, "invalid_subject", "Nome da disciplina inválido.");
+        }
+        const RequestContext writer{context.uid, serverToken(), context.emailVerified};
         const auto path = "users/" + segment(context.uid) + "/completedCourses/" + segment(id);
         if (done) {
             Json fields;
             fields["subjectName"] = subjectName;
             try {
-                write(context, path, fields, "completedAt", true);
+                write(writer, path, fields, "completedAt", true);
             } catch (const AppError& error) {
                 if (error.code != "write_conflict"
-                    || request(context, "GET", documents_ + "/" + path, nullptr, true).dump() == "null") throw;
+                    || request(writer, "GET", documents_ + "/" + path, nullptr, true).dump() == "null") throw;
             }
         } else {
-            request(context, "DELETE", documents_ + "/" + path, nullptr, true);
+            request(writer, "DELETE", documents_ + "/" + path, nullptr, true);
         }
     }
 
@@ -584,19 +602,26 @@ namespace bcc323 {
 
     void FirestoreRepository::setInProgress(const RequestContext& context, const std::string& id, bool active,
                                             const std::string& subjectName) {
+        if (!context.emailVerified) {
+            throw AppError(403, "unverified_email", "Confirme seu e-mail institucional para continuar.");
+        }
+        if (active && (subjectName.empty() || subjectName.size() > 160)) {
+            throw AppError(400, "invalid_subject", "Nome da disciplina inválido.");
+        }
+        const RequestContext writer{context.uid, serverToken(), context.emailVerified};
         const auto path = "users/" + segment(context.uid) + "/inProgressCourses/" + segment(id);
         if (active) {
             Json fields;
             fields["subjectName"] = subjectName;
             try {
-                write(context, path, fields, "startedAt", true);
+                write(writer, path, fields, "startedAt", true);
             } catch (const AppError& error) {
                 // Repetir a marcação é idempotente: o documento já existente é mantido.
                 if (error.code != "write_conflict"
-                    || request(context, "GET", documents_ + "/" + path, nullptr, true).dump() == "null") throw;
+                    || request(writer, "GET", documents_ + "/" + path, nullptr, true).dump() == "null") throw;
             }
         } else {
-            request(context, "DELETE", documents_ + "/" + path, nullptr, true);
+            request(writer, "DELETE", documents_ + "/" + path, nullptr, true);
         }
     }
 
@@ -681,6 +706,6 @@ namespace bcc323 {
             throw AppError(409, "schedule_capacity", "O calendário de alterações atingiu o limite de armazenamento.");
         }
         write({context.uid, serverToken()}, "courses/" + segment(course) + "/schedules/catalog",
-              fields, "", schedule.revision.empty(), schedule.revision);
+              fields, "", schedule.revision.empty(), schedule.revision, course);
     }
 }

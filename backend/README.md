@@ -187,3 +187,16 @@ O salvamento geral de planos com as novas ofertas e o fórum ficam para as
 próximas sprints. O fluxo anterior de planos ainda usa o SDK cliente.
 A matriz oficial, a hospedagem do C++ e o encaminhamento remoto de `/api` precisam
 ser preparados antes da entrega publicada. Nenhum deploy é feito por esta alteração.
+
+### Gravação de histórico pela API
+
+As coleções `completedCourses` e `inProgressCourses` permitem somente leitura
+pelo próprio aluno com e-mail confirmado. Criações e exclusões passam pela API,
+que valida os requisitos e usa a identidade de serviço para gravar. O backend
+precisa de acesso ao metadata server do Google Cloud e permissão IAM de escrita
+no Firestore (a mesma identidade já usada nos agendamentos). No emulador, usa-se
+a identidade `owner`. Nomes registrados no histórico aceitam até 160 bytes.
+
+Ao publicar um agendamento, a API atualiza `scheduleUpdatedAt` no documento do
+curso no mesmo commit; isso aciona a atualização do planejador já aberto.
+Publique o backend com esta alteração antes de aplicar as novas regras.

@@ -39,7 +39,7 @@ namespace bcc323 {
             } else {
                 response = error_response(404, "not_found", "Route not found");
             }
-            response.end();
+            // Crow finaliza a resposta após executar o catch-all.
         });
 
         app.exception_handler([](crow::response& response) {

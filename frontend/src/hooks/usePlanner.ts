@@ -250,7 +250,7 @@ export function usePlanner(user: User) {
   function addOffering(id: string) {
     const offering = planCatalog?.offerings.find((item) => item.id === id);
 
-    if (busy || !offering || evaluation?.subjects[offering.subjectId]?.state !== "available") return;
+    if (busy || !offering || planEvaluation?.subjects[offering.subjectId]?.state !== "available") return;
 
     setPlan((previous) => [
       ...previous.filter(
