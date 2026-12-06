@@ -10,7 +10,7 @@ export type TranscriptEntry = {
   grade: number | null; absences: number | null; classHours: number | null; status: TranscriptStatus;
 };
 export type Transcript = {
-  version: 1; entries: TranscriptEntry[]; coefficients: Record<string, number>; warnings: string[];
+  version: 1; entries: TranscriptEntry[]; overallCoefficient?: number | null; coefficients: Record<string, number>; warnings: string[];
 };
 export const approvedStatus = new Set<TranscriptStatus>(['AP', 'AE', 'DP', 'DE', 'DJ', 'EA', 'PF']);
 const termPattern = /^\d{4}\/[12]$/;
@@ -38,19 +38,26 @@ export function validateTranscript(value: unknown): Transcript {
       throw new Error('Coeficiente semestral inválido.');
     }
   }
+  const overallCoefficient = data.overallCoefficient ?? null;
+  if (overallCoefficient !== null && (!Number.isFinite(overallCoefficient) || overallCoefficient < 0 || overallCoefficient > 10)) {
+    throw new Error('Coeficiente geral inválido.');
+  }
   // Retém apenas dados acadêmicos conhecidos, inclusive ao ler do armazenamento.
-  return { version: 1, entries: data.entries.map(({ term, code, name, hours, extensionHours, grade, absences, classHours, status }) =>
+  return { version: 1, overallCoefficient, entries: data.entries.map(({ term, code, name, hours, extensionHours, grade, absences, classHours, status }) =>
     ({ term, code, name, hours, extensionHours, grade, absences, classHours, status })),
   coefficients: { ...data.coefficients }, warnings: [...data.warnings] };
 }
 
 export function parseTranscriptLines(lines: readonly string[]): Transcript {
+  let overallCoefficient: number | null = null;
   const entries: TranscriptEntry[] = [];
   const coefficients: Record<string, number> = {};
   const warnings: string[] = [];
   const seen = new Set<string>();
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, ' ').trim();
+    const overall = /TOTAL V[ÁA]LIDO:\s*\d+\s+(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)\s*$/i.exec(line);
+    if (overall) overallCoefficient = Number(overall[2].replace(',', '.'));
     const coefficient = /COEFICIENTE RENDIMENTO SEMESTRAL\s+(\d{4}\/[12])\s*:\s*([\d.,]+)/i.exec(line);
     if (coefficient) coefficients[coefficient[1]] = Number(coefficient[2].replace(',', '.'));
     if (!/^\d{4}\/[12]\s+[A-Z]{3}\d{3}\s*-/.test(line)) continue;
@@ -69,7 +76,7 @@ export function parseTranscriptLines(lines: readonly string[]): Transcript {
       status: status as TranscriptStatus });
   }
   if (!entries.length) throw new Error('Não encontrei disciplinas. Use o histórico textual da UFOP; PDFs digitalizados precisam de reconhecimento de texto.');
-  return validateTranscript({ version: 1, entries, coefficients, warnings });
+  return validateTranscript({ version: 1, entries, coefficients, warnings, overallCoefficient });
 }
 
 type PdfItem = { str: string; transform: number[] };
