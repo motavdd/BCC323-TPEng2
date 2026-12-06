@@ -54,15 +54,13 @@
 | H02 | Criar interface e implementação para histórico de disciplinas no Aluno | César Augusto | #69 |
 | H02 | Criar testes unitários para registro de disciplinas e validação de pré-requisitos  | Juliana Borges | #70 |
 | H02 | Criar tela de seleção e marcação de disciplinas já cursadas (FrontEnd)  | Matheus Mota | #71 |
-| H03 | Criar filtro de status das disciplinas por aluno (Concluídas, Em Andamento e Disponíveis) | - | #72 |
+| H03 | Criar filtro de status das disciplinas por aluno (Concluídas, Em Andamento e Disponíveis) | Samara Paloma | #72 |
 | H05 | Backend - Criar estrutura/classe para representar a Proposta de Grade Horária do aluno | César Augusto | #75 |
-| H05 | Integrar validação de pré-requisitos e vagas disponíveis na seleção de matérias | - | #77 |
+| H05 | Integrar validação de pré-requisitos e vagas disponíveis na seleção de matérias | Jhonata | #77 |
 | H05 | Teste - Criar bateria de testes unitários para montagem de grade| Juliana Borges | #78 |
 | H05 | Frontend - Criar interface interativa de seleção de disciplinas com alerta visual de conflitos | Matheus Mota | #79 |
-| H06 | Criar método de formatação/exportação dos horários da grade por dia da semana e turno (fora do Escopo) | - | #80 |
-| H06 | Testes - Testar geração da estrutura semanal com diferentes combinações de horários | - | #81 |
-| H06 | Frontend - Construir tabela/calendário visual semanal (Segunda a Sábado) com horários das aulas | - | #82 |
-| H06 | Frontend - Adicionar opção de visualização detalhada (sala, professor, código da turma) ao clicar na aula | - | #83 |
+| H06 | Testes - Testar geração da estrutura semanal com diferentes combinações de horários | Ciro Junio | #81 |
+| H06 | Frontend - Construir tabela/calendário visual semanal (Segunda a Sábado) com horários das aulas | Matheus Mota | #82 |
 
 ### Sprint 3 — [Milestone 2]https://github.com/motavdd/BCC323-TPEng2/milestone/4)
 | História | Tarefas | Responsável | Issue |
@@ -78,10 +76,10 @@
 ### Sprint 4 — [Milestone 2]https://github.com/motavdd/BCC323-TPEng2/milestone/5)
 | História | Tarefas | Responsável | Issue |
 |----------|---------|-------------|-------|
+| H06 | Criar método de formatação/exportação dos horários da grade por dia da semana e turno | Luisa Notaro  | #80 |
 | Geral | Revisão de código e refatoração | Matheus Mota | #101 |
-| Geral | Documentação | Matehus Mota | #102 |
 | H02 | Aplicar regra de requisitos em Registro de Disciplinas concluídas | César Augusto | #104 |
-| H03 | Permitir que alunos adicione disciplinas em andamento | - | #105 |
+| H03 | Permitir que alunos adicione disciplinas em andamento | Luisa Notaro | #105 |
 | H01 | Restringir cadastro ao domínio de email institucional | Matheus Mota | #106 |
 | Geral | Relatório Do Projeto | Jhonata e César Augusto| #107 |
 | H02 | Teste para validar aplicação da regra de requisitos em Registro de Disciplinas concluídas | Juliana Borges | #110 |
