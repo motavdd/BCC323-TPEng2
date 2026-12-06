@@ -1,3 +1,5 @@
+import { applyTranscript, type ImportResult } from "../features/transcript/applyTranscript";
+import type { Transcript } from "../features/transcript/transcript";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
@@ -28,6 +30,7 @@ export function usePlanner(user: User) {
   const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [chooser, setChooser] = useState(false);
   const historyVersion = useRef(0);
+  const importingHistory = useRef(false);
   const dirty = JSON.stringify(plan) !== JSON.stringify(savedPlan);
 
   useEffect(() => {
@@ -49,6 +52,7 @@ export function usePlanner(user: User) {
     let refreshVersion = 0;
 
     async function refreshAcademicData() {
+      if (importingHistory.current) return;
       const version = ++refreshVersion;
       const history = historyVersion.current;
       try {
@@ -57,7 +61,7 @@ export function usePlanner(user: User) {
           academicApi.summary(),
           academicApi.planning(),
         ]);
-        if (!active || version !== refreshVersion) return;
+        if (!active || version !== refreshVersion || importingHistory.current) return;
         if (history !== historyVersion.current) {
           void refreshAcademicData();
           return;
@@ -175,7 +179,7 @@ export function usePlanner(user: User) {
     : {
         overview: "Seu progresso começa na matriz",
         matrix: "Sua matriz, seu progresso",
-        history: "Histórico de conclusões",
+        history: "Histórico acadêmico",
         plan: "Planejar semestre",
         saved: "Tudo pronto para revisar",
         profile:
@@ -228,6 +232,33 @@ export function usePlanner(user: User) {
       setPlanning(undefined);
       setPlanning(await academicApi.planning());
     });
+  }
+
+  async function importHistory(transcript: Transcript, includeInProgress: boolean): Promise<ImportResult> {
+    if (busy || !catalog || !evaluation) throw new Error("Aguarde o carregamento dos dados acadêmicos.");
+    setBusy(true);
+    setError("");
+    setNotice("");
+    importingHistory.current = true;
+    // Invalida leituras em voo antes da primeira gravação.
+    historyVersion.current++;
+    try {
+      const current = await academicApi.summary();
+      const result = await applyTranscript(transcript, catalog, current, {
+        complete: (id) => academicApi.setCompleted(id, true),
+        start: (id) => academicApi.setInProgress(id, true),
+      }, includeInProgress);
+      setEvaluation(result.evaluation);
+      setCompleted(result.evaluation.completed);
+      setPlanning(undefined);
+      try { setPlanning(await academicApi.planning()); }
+      catch (cause) { setError("As marcações foram processadas, mas o planejamento precisa ser recarregado. " + message(cause)); }
+      return result;
+    } finally {
+      historyVersion.current++;
+      importingHistory.current = false;
+      setBusy(false);
+    }
   }
 
   async function savePlan() {
@@ -322,6 +353,7 @@ export function usePlanner(user: User) {
     planHours,
     title,
     toggleCompleted,
+    importHistory,
     saveCompletion,
     saveInProgress,
     savePlan,

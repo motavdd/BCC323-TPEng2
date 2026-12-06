@@ -48,6 +48,7 @@ export function Planner({
     planHours,
     title,
     toggleCompleted,
+    importHistory,
     saveCompletion,
     saveInProgress,
     savePlan,
@@ -131,6 +132,8 @@ export function Planner({
             )}
             {route === "history" && (
               <HistoryScreen
+                userId={user.uid}
+                importHistory={importHistory}
                 catalog={catalog}
                 evaluation={evaluation}
                 busy={busy}
