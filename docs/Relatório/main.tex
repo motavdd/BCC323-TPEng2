@@ -1,0 +1,301 @@
+\documentclass{article}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{amssymb}
+\input{setup}
+
+\begin{document}
+
+\CAPA{Relatório Geral - Sistema de Planejamento e Organização Acadêmica}{BCC323 - Engenharia de Softaware 2}{César Augusto, Ciro Junio, Jhonata, Juliana Borges, Luisa Notaro, Matheus Mota, Samara Paloma}{ALINE NORBERTA DE BRITO}
+
+
+
+
+\section{Introdução}
+
+Estudantes universitários têm dificuldade para montar a grade horária de cada semestre sem conflitos de horário e respeitando os pré-requisitos das disciplinas. O Sistema de Planejamento e Organização Acadêmica ajuda o aluno a registrar seu histórico, acompanhar o progresso no curso, simular a grade do próximo semestre e visualizar a rotina semanal. Ao coordenador do curso cabe a gestão da matriz curricular, das turmas e dos horários.
+Este relatório descreve o processo de desenvolvimento, os requisitos, a arquitetura, o que foi implementado em cada história de usuário, a estratégia de testes e as limitações conhecidas.
+Escopo entregue: histórias H01 a H06. O fórum de propostas de grade (H07, H08 e H09, previsto para a Sprint 3) ficou fora do escopo por falta de tempo.
+
+\section{Equipe, processo e organização}
+
+\subsection{Papéis}
+
+\begin{table}[!h]
+    \centering
+    \begin{tabular}{|c|c|}
+        \hline
+        Nome & Papél \\
+        \hline
+        César Augusto & Desenvolvedor \\
+        \hline
+        Ciro Junio & Desenvolvedor \\
+        \hline
+        Jhonata & Desenvolvedor \\
+        \hline
+        Juliana Borges & Desenvolvedora \\
+        \hline
+        Luisa Notaro & Desenvolvedora \\
+        \hline
+        Matheus Mota & Product Owner \\
+        \hline
+        Samara Paloma & Desenvolvedora\\
+        \hline
+    \end{tabular}
+    \caption{Equipe}
+    \label{tab:placeholder}
+\end{table}
+
+\subsection{Sprints}
+O projeto seguiu o Scrum, com sprints de duas semanas.
+
+\begin{table}[!h]
+    \centering
+    \begin{tabularx}{\textwidth}{|c|c|X|}
+        \hline
+        \textbf{Sprint} & \textbf{Período} & \textbf{Objetivo} \\
+        \hline
+        1 & 22/10 a 04/11/2026 & Cadastro, autenticação e gestão de disciplinas pelo coordenador \\
+        \hline
+        2 & 05/11 a 18/11/2026 & Histórico de disciplinas, montagem de grade sem conflitos, progresso acadêmico e rotina semanal \\
+        \hline
+        3 & 19/11 a 02/12/2026 & Fórum de compartilhamento (não realizado) \\
+        \hline
+        4 & 03/12 a 16/12/2026 & Testes e correção de defeitos \\
+        \hline
+    \end{tabularx}
+    \caption{Cronograma das Sprints}
+    \label{tab:placeholder}
+\end{table}
+
+\subsection{Resumo de cada colaborador}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|c|X|}
+        \hline
+        Colaborador & O que fez \\
+        \hline
+        César Augusto & Implementou as entidades Usuário (Aluno e Coordenador) e AcademicSystem, escreveu o planejamento das sprints e as histórias de usuário, implementou melhorias no histórico de disciplinas, no planejamento da grade e da regra de adicionar disciplina como concluída. \\
+        \hline
+        Ciro Junio & Definiu as entidades de turma e horarios de aula, implementou a deteccao de conflito de horarios entre turmas e realizou testes unitarios de choque de horarios e matricula de turmas. \\
+        \hline
+        Jhonata & Implementou funcionalidades da tela de login, a regra/vínculo de pré-requisitos entre disciplinas, botão de primeiro acesso para o usuário se cadastrar e realizou testes. \\
+        \hline
+        Juliana Borges & Implementou a coleta de período do aluno no cadastro, métodos de gestão de disciplinas, gestão da matriz e testes unitários para validar histórico de disciplinas, regras de pré-requisitos e de bloqueio por pré-requisitos. \\
+        \hline
+        Luisa Notaro & Implementou mensagens de erros na tela de login, o fluxo de entrada (cadastro e login), adição de disciplinas em andamento e implementou a exportação do planejamento do período em arquivo .csv . \\
+        \hline
+        Matheus Mota & Implementou o historico de disciplinas, a montagem de grade, o calendário semanal, tela do coordenador. Fez correções nas integrações do frontend e Backend, e de erros que falharam em testes. Fez toda a configuração do firebase e gestão do produto.   \\
+        \hline
+        Samara Paloma & Organizou o planejamento das sprints, implementou o formulário de cadastro com testes unitários e implementou a barra de progresso e listagem de disciplinas por situação (Status da disciplina).\\
+        \hline
+    \end{tabularx}
+    \caption{Trabalho da equipe.}
+    \label{tab:placeholder}
+\end{table}
+
+\section{Requisitos}
+
+\subsection{Papéis de usuário}
+\textbf{Aluno}: gerencia o histórico acadêmico, simula e monta a grade e visualiza a rotina.
+
+\textbf{Coordenador}: responsável pela matriz curricular, turmas, vagas e ofertas de horários de cada período letivo.
+
+
+\subsection{História de Usuário}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{H} & \textbf{História} & \textbf{Prioridade} & \textbf{Escopo}\\
+        \hline
+        H01 & Autenticação e cadastro do aluno & Essencial & Entregue \\
+        \hline
+        H02 & Registro de disciplinas concluídas & Essencial & Entregue \\
+        \hline
+        H03 & Visualização do progresso acadêmico & Importante & Entregue \\
+        \hline
+        H04 & Atualização do quadro de horários e da matriz & Essencial & Entregue \\
+        \hline
+        H05 & Simulação e montagem da grade horária & Essencial & Entregue \\
+        \hline
+        H06 & Visualização da rotina semanal & Importante & Entregue \\
+        \hline
+        H07 & Publicação da proposta de grade no fórum & Importante & Fora do Escopo\\
+        \hline
+        H08 & Comentários nas publicações & Importante & Fora do Escopo\\
+        \hline
+        H09 & Privacidade da publicação & Desejável & Fora do Escopo \\
+        \hline
+    \end{tabular}
+    \caption{Histórias de Usuário}
+    \label{tab:placeholder}
+\end{table}
+
+\section{Implementações}
+Implementações em C++ usa interfaces abstratas e implementações concretas:
+
+\begin{itemize}
+    \item Usuario, Aluno e Coordenador: o aluno guarda curso, período, disciplinas concluídas e em andamento, e calcula progresso e estado de cada disciplina (concluída, em andamento, disponível ou bloqueada).
+    \item Curso e Disciplina: a matriz tem carga horária, período sugerido e pré-requisitos.
+    \item Turma e HorarioAula: dia, início, fim e sala, com validação de limites e detecção de sobreposição de horários.
+    \item PropostaGrade: representa a grade de um aluno em um período letivo e informa o motivo de cada recusa (indisponível, conflito, disciplina repetida).
+    \item AcademicSystem: classe central que cadastra usuários, cursos, disciplinas e pré-requisitos.
+\end{itemize}
+
+\subsection{Implementação por história de usuário}
+\textbf{H01 – Autenticação e cadastro:} entregue. O cadastro pede nome, e-mail, senha com confirmação, curso e período. A validação ocorre no formulário, na API e nas regras do Firebase. O e-mail é único por conta, e o login recusa contas inexistentes e senhas incorretas com mensagens amigáveis. Além disso, o site só permite cadastro de email institucional, como o da UFOP, por exemplo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/login.png}
+    \caption{Tela de Login.}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/cadastro.png}
+    \caption{Tela de cadastro.}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{H02 – Registro de disciplinas concluídas:} entregue. A tela de matriz mostra as disciplinas do curso e a tela de histórico permite marcar e desmarcar as concluídas (se baseando na regra de pré-requisitos, por exemplo, se não concluiu um pré-requisito não é possível concluir a disciplina).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/historicoDisciplinas.png}
+    \caption{Tela de Registrar o histórico de disciĺinas concluídas.}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\textbf{H03 – Progresso acadêmico:} entregue. A barra de progresso mostra a porcentagem de horas concluídas sobre o total do curso. As disciplinas aparecem separadas por status (Concluídas, Em Andamento ou Disponíveis).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/Progresso.png}
+    \caption{Tela Vizão geral, onde tem o progresso do aluno e status de disciplinas.}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{H04 – Gestão pelo coordenador:} entregue. Implementa cadastro de disciplinas na matriz, edição e vínculo de pré-requisitos. O site permite ao coordenador agendar a alteração de disciplinas já existentes (nome, carga horária, período e pré-requisitos) e de turmas (professor, horários e sala). 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/gestaoDisciplina.png}
+    \caption{Tela do Coordenador, para fazer a gestão de disciplinas e importar grade.}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/turmasHorario.png}
+    \caption{Tela do Coordenador, para editar turmas.}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{H05 – Simulação e montagem da grade:} entregue. O aluno escolhe turmas de disciplinas disponíveis, uma por disciplina. A tela alerta graficamente os choques de horário e bloqueia o salvamento enquanto houver conflito. O plano é salvo como rascunho. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/matriz.png}
+    \caption{Tela da matriz curricular.}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{H06 - Rotina semanal: }entregue. A agenda semanal vai de segunda a sábado e posiciona os blocos de aula por dia e horário. Ao abrir um bloco, o aluno vê o código da turma, o nome da disciplina e o horário.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagens/RotinaSemanal.png}
+    \caption{Tela da Rotina semanal, o aluno pode montar sua rotina semanal do período, adicionando apenas disciplinas disponíveis.}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\textbf{Implementações Fututas:} Devido a falta de tempo dos colaboradores da equipe não foram implementadas as histórias de usuários H07 (Publicação da proposta de grade no fórum), H08 (Comentários nas publicações) e H09 (Privacidade da publicação).
+
+
+\section{Testes}
+
+O projeto utiliza testes automatizados de unidade, integração e 
+sistema, tanto no frontend quanto no backend. Os testes verificam 
+as regras de negócio, o funcionamento dos componentes da interface 
+e a comunicação entre a aplicação, a API e o Firebase.
+
+\begin{itemize}
+    \item \textbf{Testes de unidade e componentes:} no backend, 
+    utilizamos C++ e CTest para verificar o registro de 
+    disciplinas concluídas e em andamento, a validação de 
+    pré-requisitos e carga horária mínima, os conflitos de 
+    horários, o cálculo do progresso acadêmico, a publicação 
+    da matriz curricular e a autenticação por token. No frontend, 
+    são utilizados Vitest e React Testing Library para testar 
+    formulários, mensagens de erro, funções auxiliares, componentes 
+    da interface, recuperação de senha, importação do histórico 
+    acadêmico e da matriz curricular e exportação da grade horária.
+
+    \item \textbf{Testes de integração:} verificam as respostas 
+    da API HTTP, o tratamento de requisições inválidas e as 
+    regras de segurança do Firestore. São utilizados Python, 
+    Vitest e os emuladores do Firebase para verificar, entre 
+    outros casos, as permissões de acesso, a validação dos 
+    dados acadêmicos e o isolamento dos dados de cada usuário, 
+    incluindo o histórico acadêmico importado.
+
+    \item \textbf{Testes de sistema:} foi utilizado Playwright com 
+    Chromium para simular a interação do usuário com o sistema, 
+    incluindo cadastro, login, recuperação de senha, registro 
+    e importação do histórico acadêmico, montagem da grade, 
+    gestão de disciplinas e turmas pelo coordenador e 
+    persistência dos dados após recarregar a página.
+\end{itemize}
+
+A Tabela~\ref{tab:testes} apresenta a quantidade aproximada de testes 
+presentes no repositório.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|c|c|}
+        \hline
+        \textbf{Categoria} & \textbf{Ferramenta} & 
+        \textbf{Quantidade} \\
+        \hline
+        Unidade e aplicação (backend) & CTest & 3 suítes \\
+        \hline
+        Unidade e componentes (frontend) & Vitest & 114 casos \\
+        \hline
+        Integração HTTP & Python & 11 casos \\
+        \hline
+        Integração com Firestore & Vitest & 14 casos \\
+        \hline
+        Integração e sistema & Playwright & 18 casos \\
+        \hline
+    \end{tabularx}
+    \caption{Testes automatizados do sistema}
+    \label{tab:testes}
+\end{table}
+
+A execução dos testes é automatizada por meio do GitHub Actions, 
+com verificações realizadas nos pull requests destinados às 
+branches Develop, Staging e Master. O Docker permite executar 
+os testes em um ambiente padronizado, incluindo a API, o frontend 
+e os emuladores do Firebase.
+
+Os testes desenvolvidos buscam garantir o funcionamento das 
+principais funcionalidades do sistema, desde o cadastro do 
+usuário até a montagem da grade horária. A automatização 
+dos testes facilita a identificação de defeitos durante o 
+desenvolvimento e permite verificar se novas alterações 
+comprometem funcionalidades já implementadas.
+
+
+\section{Conclusões}
+O projeto entrega um fluxo funcional, permite cadastrar, registrar o histórico de disciplinas, acompanhar o progresso no curso, montar a grade sem conflitos e visualizar a rotina semanal de segunda a sabado. A arquitetura em camadas, a API em C++ com regras de negócio testáveis e a integração contínua com testes de unidade, integração e sistema mostram uma base sólida de engenharia.
+
+
+\clearpage
+
+\end{document}
