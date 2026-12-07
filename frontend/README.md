@@ -62,3 +62,21 @@ bun run build
 ```
 
 Para iniciar os serviços e emuladores, veja o [guia de contribuição](../docs/CONTRIBUICAO.md).
+
+## Recuperação de senha
+
+Na tela de acesso, **Esqueci minha senha** abre um formulário com o e-mail já
+preenchido. O Firebase Authentication envia o link em português e sua página
+padrão permite escolher a nova senha. A confirmação exibida é a mesma para
+contas existentes e inexistentes; falhas de rede e limites de tentativas
+permitem tentar novamente. Não é necessário criar endpoint na API C++.
+
+Antes do deploy, confira em **Firebase Console → Authentication → Templates →
+Password reset** o remetente, o nome do aplicativo e a URL da ação. Esta versão
+usa a página padrão do Firebase; se a URL tiver sido personalizada, ela deve
+apontar para um handler de redefinição funcional. Não aponte para a página
+inicial do planejador, que não processa códigos de redefinição.
+
+No emulador, não há envio de e-mail real: o link/código fica no terminal e em
+`/emulator/v1/projects/demo-bcc323/oobCodes`. Os testes usam esse código para
+confirmar a redefinição, rejeitar a senha antiga e autenticar com a nova.

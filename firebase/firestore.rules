@@ -56,6 +56,20 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // Cópia acadêmica pessoal; não concede conclusões nem altera a matriz.
+      match /transcripts/{transcriptId} {
+        allow get: if verifiedOwner(userId) && transcriptId == 'current';
+        allow create, update: if verifiedOwner(userId) && transcriptId == 'current'
+          && request.resource.data.keys().hasAll(['courseId', 'payload', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['courseId', 'payload', 'updatedAt'])
+          && request.resource.data.courseId is string
+          && request.resource.data.courseId.size() > 0 && request.resource.data.courseId.size() <= 100
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() > 0 && request.resource.data.payload.size() <= 200000
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if verifiedOwner(userId) && transcriptId == 'current';
+      }
+
       // O Firestore valida a estrutura do plano. O planejador usa o catálogo
       // para verificar as turmas e manter uma seleção por disciplina.
       match /plans/{planId} {

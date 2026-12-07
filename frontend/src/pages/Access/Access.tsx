@@ -3,6 +3,7 @@ import { AccountLayout } from "../../components/AccountLayout/AccountLayout";
 import { useState, type FormEvent } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../services/firebase";
+import { PasswordRecovery } from "../PasswordRecovery/PasswordRecovery";
 import { message } from "../../utils/errors";
 
 /**
@@ -14,9 +15,11 @@ export function Access({ onCreateAccount }: { onCreateAccount: () => void }) {
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [recovering, setRecovering] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError("");
 
     if (!email.trim() || !password) {
@@ -26,13 +29,19 @@ export function Access({ onCreateAccount }: { onCreateAccount: () => void }) {
 
     setBusy(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (e) {
       setError(message(e));
     } finally {
       setBusy(false);
     }
   }
+
+  if (recovering) return <PasswordRecovery initialEmail={email} onBack={(value) => {
+    setEmail(value);
+    setRecovering(false);
+    setError("");
+  }} />;
 
   return (
     <AccountLayout title="Acesse sua conta" description="Entre com seu e-mail institucional para continuar.">
@@ -87,8 +96,16 @@ export function Access({ onCreateAccount }: { onCreateAccount: () => void }) {
         </div>
       </form>
 
+      <button type="button" className="text-button switch-access" disabled={busy} onClick={() => {
+        setPassword("");
+        setVisible(false);
+        setError("");
+        setRecovering(true);
+      }}>Esqueci minha senha</button>
+
       <button
         type="button"
+        disabled={busy}
         className="text-button switch-access"
         onClick={onCreateAccount}
       >
