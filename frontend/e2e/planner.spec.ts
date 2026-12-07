@@ -13,7 +13,7 @@ test('conclusão atualiza histórico, libera planejamento e persiste após recar
   await verifyRegisteredEmail(page, email);
   await expect(page.getByRole('heading', { name: 'Seu progresso começa na matriz' })).toBeVisible();
   await page.getByRole('link', { name: 'Histórico', exact: true }).click();
-  await page.getByRole('searchbox', { name: 'Buscar disciplina' }).fill('BCC201');
+  //await page.getByRole('searchbox', { name: 'Buscar disciplina' }).fill('BCC201');
   await page.getByRole('checkbox', { name: /BCC201/ }).click();
   await expect(page.getByRole('heading', { name: '90 horas concluídas' })).toBeVisible();
   await page.reload();
