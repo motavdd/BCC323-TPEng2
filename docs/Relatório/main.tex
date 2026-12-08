@@ -17,6 +17,11 @@ Estudantes universitários têm dificuldade para montar a grade horária de cada
 Este relatório descreve o processo de desenvolvimento, os requisitos, a arquitetura, o que foi implementado em cada história de usuário, a estratégia de testes e as limitações conhecidas.
 Escopo entregue: histórias H01 a H06. O fórum de propostas de grade (H07, H08 e H09, previsto para a Sprint 3) ficou fora do escopo por falta de tempo.
 
+\subsection{Quadro Kanban}
+Foi utilizado o Quadro Kanban para organizar e tornar visual o fluxo de trabalho.
+
+\textbf{Link:} https://github.com/users/motavdd/projects/7
+
 \section{Equipe, processo e organização}
 
 \subsection{Papéis}
@@ -25,7 +30,7 @@ Escopo entregue: histórias H01 a H06. O fórum de propostas de grade (H07, H08 
     \centering
     \begin{tabular}{|c|c|}
         \hline
-        Nome & Papél \\
+        \textbf{Nome} & \textbf{Papél} \\
         \hline
         César Augusto & Desenvolvedor \\
         \hline
@@ -74,7 +79,7 @@ O projeto seguiu o Scrum, com sprints de duas semanas.
     \centering
     \begin{tabularx}{\textwidth}{|c|X|}
         \hline
-        Colaborador & O que fez \\
+        \textbf{Colaborador} & \textbf{O que fez} \\
         \hline
         César Augusto & Implementou as entidades Usuário (Aluno e Coordenador) e AcademicSystem, escreveu o planejamento das sprints e as histórias de usuário, implementou melhorias no histórico de disciplinas, no planejamento da grade e da regra de adicionar disciplina como concluída. \\
         \hline
@@ -95,7 +100,39 @@ O projeto seguiu o Scrum, com sprints de duas semanas.
     \label{tab:placeholder}
 \end{table}
 
+
+\subsection{Lista de issues para cada colaborador}
+
+No arquivo planejamento\_das\_sprints.md tem as informações do planejamento e distribuição das issues (\href{https://github.com/motavdd/BCC323-TPEng2/blob/Develop/docs/planejamento_das_sprints.md}{ver planejamento\_das\_sprints.md})
+
+\begin{table}[H]
+    \centering
+    \label{tab:lista_issues}
+    \begin{tabularx}{\textwidth}{|l|X|l|}
+        \hline
+        \textbf{Colaborador} & \textbf{Lista de Issues} & \textbf{Link commits} \\
+        \hline
+        César Augusto & \#30, \#32, \#33, \#69, \#75, \#96, \#97 e \#104 & \href{https://github.com/motavdd/BCC323-TPEng2/commits?author=CesarAugustottt}{Ver commits} \\
+        \hline
+        Ciro Junio & \#34 e \#81 & \href{https://github.com/motavdd/BCC323-TPEng2/commits?author=CiroJunio}{Ver commits} \\
+        \hline
+        Jhonata & \#18, \#36, \#77 e \#107 & \href{https://github.com/motavdd/BCC323-TPEng2/commits?author=jhonatae}{Ver commits} \\
+        \hline
+        Juliana Borges & \#35, \#70, \#78 e \#110 & \href{https://github.com/motavdd/BCC323-TPEng2/commits?author=julianaapborges}{Ver commits} \\
+        \hline
+        Luisa Notaro & \#16, \#21, \#80 e \#105 & \href{https://github.com/motavdd/BCC323-TPEng2/commits?author=LuisaNotaro}{Ver commits} \\
+        \hline
+        Matheus Mota & \#20, \#71, \#79, \#82, \#101 e \#106 & \href{https://github.com/motavdd/BCC323-TPEng2/commits?author=motavdd}{Ver commits} \\
+        \hline
+        Samara Paloma & \#17, \#72, \#73 e \#74 & \href{https://github.com/motavdd/BCC323-TPEng2/commits?author=samarapalomalr}{Ver commits} \\
+        \hline
+    \end{tabularx}
+    \caption{Lista de Issues para cada membro.}
+\end{table}
+
 \section{Requisitos}
+
+No arquivo requisitos.md tem todas as informações detalhadas (\href{https://github.com/motavdd/BCC323-TPEng2/blob/Develop/docs/requisitos.md}{ver requisitos.md}) 
 
 \subsection{Papéis de usuário}
 \textbf{Aluno}: gerencia o histórico acadêmico, simula e monta a grade e visualiza a rotina.
@@ -144,7 +181,7 @@ Implementações em C++ usa interfaces abstratas e implementações concretas:
     \item AcademicSystem: classe central que cadastra usuários, cursos, disciplinas e pré-requisitos.
 \end{itemize}
 
-\subsection{Implementação por história de usuário}
+\subsection{Implementação por história de usuário e Telas}
 \textbf{H01 – Autenticação e cadastro:} entregue. O cadastro pede nome, e-mail, senha com confirmação, curso e período. A validação ocorre no formulário, na API e nas regras do Firebase. O e-mail é único por conta, e o login recusa contas inexistentes e senhas incorretas com mensagens amigáveis. Além disso, o site só permite cadastro de email institucional, como o da UFOP, por exemplo.
 
 \begin{figure}[H]
